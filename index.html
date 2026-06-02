@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Marini Orders">
+<title>Marini Order Form</title>
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --bg: #F7F7F5;
+    --card: #FFFFFF;
+    --border: #E0DED7;
+    --border-focus: #1D9E75;
+    --text: #1A1A18;
+    --text-secondary: #6B6B67;
+    --text-hint: #9E9E9A;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+  .header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 20px 12px; position: sticky; top: 0; z-index: 50; }
+  .header-logo { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); margin-bottom: 2px; }
+  .header-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+  .content { padding: 16px 16px 0; max-width: 600px; margin: 0 auto; }
+
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .card-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .card-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .icon-green { background: var(--green-light); color: var(--green-dark); }
+  .icon-blue { background: #E6F1FB; color: #185FA5; }
+  .icon-amber { background: #FAEEDA; color: #854F0B; }
+  .icon-purple { background: #EEEDFE; color: #534AB7; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .card-body { padding: 14px 16px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
+    outline: none; -webkit-appearance: none; appearance: none;
+    font-family: inherit; transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--border-focus); background: #fff; }
+  textarea { resize: none; min-height: 80px; line-height: 1.5; }
+
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-hint); font-size: 16px; pointer-events: none; }
+  .search-wrap input { padding-left: 38px; }
+  .dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius-sm); max-height: 240px; overflow-y: auto; z-index: 200; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .dropdown-item { padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .dropdown-item:last-child { border-bottom: none; }
+  .dropdown-item:active { background: var(--bg); }
+  .dropdown-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .dropdown-city { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+  .selected-pill { display: flex; align-items: center; justify-content: space-between; background: var(--green-light); border: 1.5px solid var(--green); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .selected-pill-name { font-size: 15px; font-weight: 600; color: var(--green-dark); }
+  .selected-pill-sub { font-size: 12px; color: var(--green); margin-top: 2px; }
+  .pill-clear { background: none; border: none; color: var(--green-dark); font-size: 20px; padding: 0 0 0 8px; cursor: pointer; line-height: 1; }
+
+  .shipto-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .shipto-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; text-align: left; cursor: pointer; font-size: 14px; color: var(--text); font-family: inherit; width: 100%; }
+  .shipto-btn.active { background: var(--green-light); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+
+  .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; margin: 0 -16px; scrollbar-width: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-btn { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .cat-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .product-tile { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; text-align: left; font-family: inherit; }
+  .product-tile.active { background: var(--green-light); border-color: var(--green); }
+  .tile-code { font-size: 10px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .tile-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .product-tile.active .tile-code { color: var(--green); }
+  .product-tile.active .tile-name { color: var(--green-dark); }
+
+  .order-list { display: flex; flex-direction: column; }
+  .order-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .order-row:last-child { border-bottom: none; }
+  .order-info { flex: 1; min-width: 0; }
+  .order-name { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-code { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .qty-wrap { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); font-size: 18px; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; flex-shrink: 0; }
+  .qty-num { width: 36px; text-align: center; font-size: 15px; font-weight: 600; color: var(--text); border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 0; background: var(--bg); }
+  .del-btn { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--red-light); color: var(--red); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .custom-row { display: flex; gap: 8px; }
+  .custom-row input { flex: 1; }
+  .add-btn { flex-shrink: 0; padding: 0 16px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  .empty-state { text-align: center; padding: 24px 16px; color: var(--text-hint); font-size: 14px; }
+
+  .submit-btn { width: 100%; padding: 16px; background: var(--green); color: #fff; border: none; border-radius: var(--radius); font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit; letter-spacing: 0.01em; margin-top: 6px; }
+  .submit-btn:active { background: var(--green-dark); }
+  .submit-btn:disabled { background: var(--border); color: var(--text-hint); cursor: not-allowed; }
+
+  .badge { display: inline-flex; align-items: center; justify-content: center; background: var(--green); color: #fff; font-size: 11px; font-weight: 700; border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+
+  .config-row { margin-bottom: 10px; }
+  .config-row:last-child { margin-bottom: 0; }
+
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap; }
+  .toast.success { background: var(--green); color: #fff; }
+  .toast.error { background: var(--red); color: #fff; }
+  .toast.show { opacity: 1; }
+
+  .section-gap { height: 4px; }
+  .hint { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .hint a { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Marini Foods</div>
+  <div class="header-title">Order Form</div>
+</div>
+
+<div class="content">
+
+  <!-- EmailJS Config -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-amber">⚙️</div>
+      <div class="card-title">EmailJS Setup <span style="font-size:12px;font-weight:400;color:var(--text-secondary)">(one-time)</span></div>
+    </div>
+    <div class="card-body">
+      <div class="config-row">
+        <label>Service ID</label>
+        <input type="text" id="ejServiceId" placeholder="service_abc123" autocomplete="off" />
+      </div>
+      <div class="config-row">
+        <label>Template ID</label>
+        <input type="text" id="ejTemplateId" placeholder="template_xyz" autocomplete="off" />
+      </div>
+      <div class="config-row">
+        <label>Public Key</label>
+        <input type="text" id="ejPublicKey" placeholder="Your EmailJS public key" autocomplete="off" />
+      </div>
+      <p class="hint">Get these at <a href="https://www.emailjs.com" target="_blank">emailjs.com</a> → Account → API Keys</p>
+    </div>
+  </div>
+
+  <!-- Customer -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-blue">🏪</div>
+      <div class="card-title">Customer</div>
+    </div>
+    <div class="card-body">
+      <div id="customerUI"></div>
+      <div id="shipToUI"></div>
+    </div>
+  </div>
+
+  <!-- Products -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-green">📦</div>
+      <div class="card-title">Products <span id="orderBadge" style="display:none" class="badge">0</span></div>
+    </div>
+    <div class="card-body" style="padding-bottom:6px;">
+      <div class="search-wrap" style="margin-bottom:12px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or code…" oninput="filterProducts()" />
+      </div>
+      <div class="cat-scroll" id="catScroll"></div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </div>
+
+  <!-- Custom item -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-purple">✏️</div>
+      <div class="card-title">Add custom item</div>
+    </div>
+    <div class="card-body">
+      <div class="custom-row">
+        <input type="text" id="customName" placeholder="Item name…" />
+        <button class="add-btn" onclick="addCustom()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order summary -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-green">🧾</div>
+      <div class="card-title">Order Summary</div>
+    </div>
+    <div class="card-body" style="padding:0 16px;">
+      <div id="orderList"><div class="empty-state">No items selected yet.</div></div>
+    </div>
+  </div>
+
+  <!-- Special notes -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-amber">📝</div>
+      <div class="card-title">Special Notes</div>
+    </div>
+    <div class="card-body">
+      <textarea id="specialNotes" placeholder="e.g. leave at back door, call before delivery, hold until Friday…"></textarea>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitOrder()">📧 Send Order by Email</button>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const SHIP_TO = {"ALL SPECIAL WHOLESALE(1713533 ONT INC)":["61A Commercial Ave, Ajax, ON, L1S 2H3"],"CAFE MIA ITALIAN BAKERY":["CAFE MIA — 84 Oakdale Rd, Toronto, ON, M3N 1V9"],"CALABRIA BELLA FINE FOOD IMPORTERS":["Pasticeria Italiana — 200 Preston St, Ottawa, ON, K1R 7P9"],"CALDENSE BAKERY(2352848 ONT INC)":["101-2588 Finch Ave W, Toronto, ON, M9M 2G3"],"CUCINETTA(2710675 Ont Ltd)":["6262 Hyw#7, Woodbridge, ON, L4H 0B1"],"DE LUCA SPECIALTY FOODS":["66 South Landing Dr, Oak Bluff, MB, R4G 0C4","VIA TRANS X — 195 Mc Phillips St, Winnipeg, MB, R3E 2K2"],"DRAGONE FOOD PRODUCTS INC":["LA IDA — 32 GOODMARK PLACE, Toronto","St. Leonard — 9090 Lionel-Groulx, St. Leonard, QC, HIR3H1"],"FRIDAY HARBOUR GENERAL STORE(FH FINE FOOD)":["FH FINE FOOD — 243 Sunseeker Ave, Innisfil, ON, L9S 0J7"],"GLOBAL CHEESE SHOPPE ( NORSEMAN )":["KENSINGTON — 76 KENSINGTON AVE, Toronto, ON, M5T 2K1"],"HIGHLAND FARMS INC":["HIGHLAND FARMS-MISS — 50 Matheson Blvd E, Mississauga, ON, L4Z 1N5","HIGHLAND FARMS-SCAR — 850 Ellesmere Rd, Scarborough, ON, M1P 2W5","HIGHLAND FARMS-VAUGHAN — 9940 Dufferin St, Vaughan, ON, L6A 4K5","850 Ellesmere Road, Scarborough, ON, M1P 2W5"],"ICE CREAM PATIO":["7611 Pine Valley Dr, Unit 34, Woodbridge, ON, L4L 9A9"],"JOIA RISTORANTE":["497 Timothy St, Newmarket, ON"],"JULIA'S GARDEN CENTRE":["LANZAROTTA EUROPEAN MARKET — 14177 Trafalgar Rd N, Georgetown, ON, L7G 6G9"],"LOBLAW INC.,2471916380099":["AJAX — 500 Bayly Street, Ajax, ON, L1Z 0B2","BOUCHERVILLE — 180 Chemin Du Tremblay, Boucherville, QC, J4B 7W3","CAMBRIDGE — 1105 Fountain Street North, Cambridge, ON, N3E 1A2","FORTINOS#00039 — 55 Mountainash Rd, Brampton, ON, L6R 1W4","FORTINOS#00046 — 21 Upper Centennial Pky S, Stoney Creek, ON, L8J 2V8","FORTINOS#00055 — 8585 Highway 27, Vaughan, ON, L4L 1A7","FORTINOS#00065 — 1550 Upper James St, Hamilton, ON, L9B 1K3","FORTINOS#00067 — 1579 Main St W, Hamilton, ON, L8S 1E6","FORTINOS#00078 — 1059 Plains Rd E, Burlington, ON, L7T 4K3","FORTINOS#00086 — 54 Wilson St W, Ancaster, ON, L9G 1N2","FORTINOS#00096 — 3940 Highway 7, Vaughan, ON, L4L 9C3","FORTINOS#00199 — 493 Dundas St W, Oakville, ON, L6M 1L9","FORTINOS#00300 — 75 Centennial Pkwy N, Hamilton, ON, L8E 2P2","FORTINOS#00526 — 2025 Guelph Line, Burlington, ON, L7P 4M8","FORTINOS#01434 — 115 Hamilton St N, Waterdown, ON, L8B 1A8","FORTINOS#01436 — 700 Lawrence Ave W, North York, ON, M6A 3B4","FORTINOS#01495 — 2515 Appleby Line, Burlington, ON, L7L 0B6","FORTINOS#02265 — 50 Dundurn St S, Hamilton, ON, L8P 4W3","FORTINOS#02268 — 5111 New St, Burlington, ON, L7L 1V2","FORTINOS#04014 — 65 Mall Rd, Hamilton, ON, L8V 5B5","FORTINOS#05547 — 2911 Major Mackenzie Dr, Vaughan, ON, L6A 3N9","FORTINOS#05548 — 60 Quarry Edge Dr, Brampton, ON, L6V 4K2","FORTINOS#07136 — 173 Lakeshore Rd W, Oakville, ON, L6K 1E7","FORTINOS#07346 — 102 Highway #8, Stoney Creek, ON, L8G 4H3","FORTINOS#07513 — 487 Queen St N, Bolton, ON, L7E 2B4","FORTINOS#07529 — 35 Worthington Ave, Brampton, ON, L7A 2Y7","FORTINOS#07920 — 330 Queens Plate Dr, Etobicoke, ON, M9W 7J7","JIM'S NF#3771 — 10909 Yonge St, Richmond Hill, ON, L4C 3E3","LOBLAW#01424 — 500 Lakeshore Blvd W, Toronto, ON, M5V 2V9","LSL#1000 — 585 Queen St W, Toronto, ON","LSL#1001 PICKERING MARKET — 1792 Liverpool Road, Pickering, ON, L1V 1V9","LSL#1007 MAPLE LEAF GARDENS — 60 Carlton Street, Toronto, ON, M5B 1J2","LSL#1011 GLEN ERIN MARKET — 5010 Glen Erin Drive, Mississauga, ON, L5M 6T3","LSL#1021 VICTORIA PARK — 50 Musgrave Street, Toronto, ON, M4E 3W2","LSL#1027 FANSHAWE MARKET — 1740 Richmond Street North, London, ON, N5X 4E9","LSL#1029 DUPONT & CHRISTIE — 650 Dupont Street, Toronto, ON, M6G 4B1","LSL#1212 FOREST HILL MARKET — 396 St.Clair Avenue, Toronto, ON, M5P 3N3","MONCTON — 775 Frenette, Moncton, NB, E1H 0B9","PJ's NF#09584 — 899 College St W, Toronto, ON, M6H 1A1","RCSS#1504 Thunder Bay — 971 Carrick St, Thunder Bay, ON, P7B 6L9","SHARON — 18574 Woodbine Ave, Sharon, ON, L0G 1V0","Steve's NF#07227 — 460 Renforth Dr, Etobicoke, ON, M9C 2N2","SUPERSTORE#1009 Ottawa — 190 Richmond Rd, Ottawa, ON, K1Z 6W6","SUPERSTORE#1012 Ajax — 30 Kingston Rd W, Ajax, ON, L1T 4K8","SUPERSTORE#1017 Brockville — 1972 Parkedale Ave, Brockville, ON, K6V 5T2","SUPERSTORE#1018 Newmarket — 18120 Yonge St, Newmarket, ON, L3Y 4V8","SUPERSTORE#1024 Oakville — 201 Oak Park Blvd, Oakville, ON, L6H 7T4","SUPERSTORE#1030 Aurora — 15900 Bayview Ave, Aurora, ON, L4G 7Y3","SUPERSTORE#1033 Dufferin — 51 Gerry Fitzgerald Dr, Toronto, ON, M3J 3N4","SUPERSTORE#1043 Oshawa — 1385 Harmony Rd North, Oshawa, ON, L1H 7K5","SUPERSTORE#1058 Whitby — 200 Taunton Rd W, Whitby, ON, L1R 3H8","SUPERSTORE#1071 Ottawa — 4270 Innes Rd, Ottawa, ON, K4A 5E6","SUPERSTORE#1077 Don Mills — 825 Don Mills Rd, Toronto, ON, M3C 1V4","SUPERSTORE#1080 Argentia — 3050 Argentia Rd, Mississauga, ON, L5N 8E1","SUPERSTORE#1091 London — 825 Oxford St E, London, ON, N5Y 3J8","SUPERSTORE#2800 Weston — 2549 Weston Rd, Toronto, ON, M9N 2A7","SUPERSTORE#2801 Brampton — 85 Steeles Ave W, Brampton, ON, L6Y 0B5","SUPERSTORE#2803 Sudbury — 1485 Lasalle Blvd, Sudbury, ON, P3A 5H7","SUPERSTORE#2806 Grimsby — 361 South Service Rd, Grimsby, ON, L3M 4E8","SUPERSTORE#2809 Scarborough — 1755 Brimley Rd, Scarborough, ON, M1P 0A3","SUPERSTORE#2810 Milton — 820 Main St E, Milton, ON, L9T 0J4","SUPERSTORE#2811 Georgetown — 171 Guelph St, Georgetown, ON, L7G 4A1","SUPERSTORE#2812 London — 1205 Oxford St, London, ON, N6H 1V9","SUPERSTORE#2813 Ottawa — 760 Eagleson Rd, Ottawa, ON, K2M 0A7","SUPERSTORE#2818 Simcoe — 125 Queensway E, Simcoe, ON, N3Y 4M5","SUPERSTORE#2822 Kitchener — 875 Highland Rd W, Kitchener, ON, N2N 2Y2","SUPERSTORE#2823 Strathroy — 626 Victoria St, Strathroy, ON, N7G 3C1","SUPERSTORE#2826 Sarnia — 600 Murphy Rd, Sarnia, ON, N8X 2X1","SUPERSTORE#2827 Windsor — 2430 Dougall Ave, Windsor, ON, N8X 1T2","SUPERSTORE#2831 Peterborough — 769 Borden Ave, Peterborough, ON, K9J 0B6","SUPERSTORE#2841 Mavis — 3045 Mavis Rd, Mississauga, ON, L5C 1T7","SUPERSTORE#2842 Oshawa — 481 Gibb St, Oshawa, ON, L1J 1Z4","SUPERSTORE#512 Wasaga Beach — 25-45th Street South, Wasaga Beach, ON, L9Z 1A7","SUPERSTORE#551 St.Thomas — 1063 Talbot St, St.Thomas, ON, N5P 1G4","SUPERSTORE#562 Chatham — 791 St Clair St N, Chatham, ON, N7M 5J7","SUPERSTORE#566 Leamington — 201 Talbot St E, Leamington, ON, N8H 3X5","SUPERSTORE#567 Windsor — 4371 Walker Rd, Windsor, ON, N8W 3T6","SUPERSTORE#569 Midland — 9292 County Rd, Midland, ON, L4R 4K4","SUPERSTORE#577 St. Catharines — 411 Louth St, St. Catharines, ON, L2S 4A2","VISCONTI'S NF#7498 — 13255 Hwy 27, Nobleton, ON, L0G 1N0"],"LONGO'S SUPPORT CENTRE":["GARDEN FOODS — 501 Queen St S, Bolton, ON, L7E 1A1","LONGO'S COLOSSUS — 67 Colossus Dr, Woodbridge, ON, L4L 9J8","LONGO'S ERIN MILLS — 2501 Erin Centre Blvd, Mississauga, ON, L5M 5Y1","LONGO'S HIGHWAY 7 — 8501 Hwy 7, Woodbridge, ON, L4L 9L5","LONGO'S MAPLE PLACE — 3650 Major Mackenzie Dr, Maple, ON, L6A 3Y6","LONGO'S MARKHAM — 3765 HWY 7 E, Markham, ON, L3R 0S3","LONGO'S OAKVILLE — 3455 Fairview St, Burlington, ON, L7N 3L8","LONGO'S RAVINE — 9625 Yonge St, Richmond Hill, ON, L4C 5T2","LONGO'S SUNRIDGE — 20 Sunridge Blvd, Brampton, ON, L6R 0Y5"],"MACGREGORS MEAT & SEAFOOD GR":["260 Garyray Dr, North York, ON, M9L 1P1"],"METRO ONTARIO INC., 2012191936001":["FOOD BASICS#616 — 63 Main St W, Grimsby, ON, L3M 4H1","FOOD BASICS#617 — 3355 Hurontario St, Mississauga, ON, L5A 4E7","FOOD BASICS#618 — 2525 Old Bronte Rd, Oakville, ON, L6M 4J2","FOOD BASICS#619 — 4040 Finch Ave E, Scarborough, ON, M1S 4V5","FOOD BASICS#620 — 1510 Dundas St E, Mississauga, ON, L4X 1L5","FOOD BASICS#621 — 1515 Regent St, Sudbury, ON, P3E 3Z5","FOOD BASICS#623 — 1033 Barton St E, Hamilton, ON, L8L 3E2","FOOD BASICS#624 — 1015 Upper Gage Ave, Hamilton, ON, L8V 4P1","FOOD BASICS#625 — 2425 Hurontario St, Mississauga, ON, L5A 2G7","FOOD BASICS#626 — 7115 Goreway Dr, Mississauga, ON, L4T 4G9","FOOD BASICS#627 — 495 Silver Creek Blvd, Mississauga, ON, L5A 3Z1","FOOD BASICS#628 — 2453 Dougall Ave, Windsor, ON, N8X 1T8","FOOD BASICS#629 — 525 Talbot St, St. Thomas, ON, N5P 1C5","FOOD BASICS#635 — 2285 St Clair Ave W, Toronto, ON, M6N 1K9","FOOD BASICS#636 — 2160 Eglinton Ave W, Toronto, ON, M6E 2K8","FOOD BASICS#638 — 3585 Kingston Rd, Scarborough, ON, M1M 1R9","FOOD BASICS#640 — 4720 Sheppard Ave E, Scarborough, ON, M1S 3V6","FOOD BASICS#644 — 2625 Weston Rd, Toronto, ON, M9N 2A8","FOOD BASICS#646 — 3600 Ellesmere Rd, Scarborough, ON, M1C 1H9","METRO#309 — 5559 Dundas St W, Etobicoke, ON, M9B 1B9","METRO#310 — 700 Lawrence Ave W, Toronto, ON, M6A 3B4","FOOD & DRUG BASICS#860 — 880 Goyeau St, Windsor, ON"],"NATIONS FRESH FOODS(WOODBRIDGE)":["NATIONS WOODBRIDGE — 7600 Weston Rd, Woodbridge, ON, L4L 8B7"],"OAK RIDGES FOOD MARKET":["13144 Yonge St, Richmond Hill, ON, L4E 2T3"],"PAVAO MEATS & DELI":["Head Office — 280 Deerhide Cr, Toronto, ON, M6M 2Y6","1435 Dundas St, Toronto, ON, M6J 1Y7"],"SILANI SWEET CHEESE LTD.":["4205 2nd Line Bradford, Schomberg, ON, L0G 1T0","14-661 Chrislea Rd, Woodbridge, ON, L4L 0C4"],"SOBEYS ADMINISTRATION,2431786700000":["SOBEYS VAUGHAN RETAIL — 8265 Huntington Road, Vaughan, ON, L4H 0W6","123 Foord St, Stellarton, NS, B0K 1S0"],"TAVORA FOODS":["450 Alliance Ave, Toronto, ON"],"VINCE'S MARKET(NEWMARKET)":["VINCE'S MARKET TOTTENHAM — 55 Queen St S, Tottenham, ON, L0G 1W0"],"VINCE'S MARKET(SHARON)":["VINCE'S MARKET TOTTENHAM — 55 Queen St South, Tottenham, ON, L0G 1W0"],"VINCE'S MARKETA(TOTTENHAM)":["VINCE'S MARKET UXBRIDGE — 234 Toronto St South, Uxbridge, ON, L9P 0C4"],"YUMMY MARKET(MAJOR MACKENZIE)":["1390 Major Mackenzie Dr W, Maple, ON, L6A 4H6"]};
+
+const CUSTOMERS=[{name:"117 MEATS & PANTRY",city:"Toronto, ON"},{name:"255 BY ALTA ROSSA RISTORANTE",city:"Vaughan, ON"},{name:"A1 ALFA DISTRIBUTORS",city:"Woodbridge, ON"},{name:"ABRUZZI VARIETY",city:"North York, ON"},{name:"AGOSTINO'S DELI & BAKERY",city:"Thunder Bay, ON"},{name:"AIDA'S PINE VALLEY BAKERY INC",city:"Woodbridge, ON"},{name:"ALBERTA CHEESE COMPANY LTD.",city:"Calgary, AB"},{name:"ALFA FOODSERVICE",city:"Concord, ON"},{name:"ALIMENTS DUCATO FOODS",city:"Montreal-Nord, QC"},{name:"ALL SPECIAL WHOLESALE",city:"Ajax, ON"},{name:"ANGELA'S DELI",city:"Hamilton, ON"},{name:"ANGELO NICOSIA DISTRIBUTING",city:"Brampton, ON"},{name:"ANGEL'S BAKERY & DELI",city:"Toronto, ON"},{name:"AURORA IMPORTING & DISTRIBUTING LTD.",city:"Toronto, ON"},{name:"BELLAGIO BANQUET HALL",city:"Vaughan, ON"},{name:"BELLVUE MANOR",city:"Concord, ON"},{name:"BITONDO'S PIZZERIA",city:"Toronto, ON"},{name:"BLOOR MEAT MARKET LTD.",city:"Toronto, ON"},{name:"BOLTON PIZZA PANINI",city:"Bolton, ON"},{name:"BORGES FOODS LTD.",city:"Mississauga, ON"},{name:"BRADLEY MEATS",city:"Concord, ON"},{name:"BRETTONE RISTORANTE",city:"Woodbridge, ON"},{name:"BRITANNIA ITALIAN BAKERY",city:"Mississauga, ON"},{name:"BRUNO'S FINE FOODS",city:"Etobicoke, ON"},{name:"BUON GIORNO CAFFE & PANINI",city:"Etobicoke, ON"},{name:"BURNHAMTHORPE FRUIT MARKET",city:"Mississauga, ON"},{name:"BURTON MEATS INC",city:"Mississauga, ON"},{name:"BUZZ BUZZ PIZZA",city:"Toronto, ON"},{name:"CAFE DIPLOMATICO",city:"Toronto, ON"},{name:"CAFE MIA ITALIAN BAKERY",city:"Toronto, ON"},{name:"CALABRIA BELLA FINE FOOD IMPORTERS",city:"Ottawa, ON"},{name:"CALDENSE BAKERY",city:"Woodbridge, ON"},{name:"CALIFORNIA SANDWICHES (CHESSWOOD)",city:"Toronto, ON"},{name:"CALIFORNIA SANDWICHES (WOODBRIDGE)",city:"Woodbridge, ON"},{name:"CAPPUCCINO BAKERY INC",city:"Nobleton, ON"},{name:"CARLO FOODS",city:"Woodbridge, ON"},{name:"CATALDI FRESH MARKET INC",city:"Woodbridge, ON"},{name:"CATALDI FRESH MARKET (KEELE)",city:"Toronto, ON"},{name:"CAV-TAL FOODS LTD.",city:"Thunder Bay, ON"},{name:"CENTENNIAL FOOD GROUP",city:"Richmond Hill, ON"},{name:"CHARLES DISTRIBUTORS",city:"Hamilton, ON"},{name:"CHICAGO 58 FOOD PRODUCTS",city:"Woodbridge, ON"},{name:"CIOFFI'S MEAT MARKET",city:"Burnaby, BC"},{name:"CLASSIC TOUCH FOODS",city:"Markham, ON"},{name:"COLANGELO SUPERMARKET",city:"Scarborough, ON"},{name:"COLUMBUS MEAT MARKET LTD",city:"Vancouver, BC"},{name:"COMMISSO'S FRESH FOODS",city:"Niagara Falls, ON"},{name:"CONCORD FOOD CENTRE",city:"Thornhill, ON"},{name:"CORDI BAKERY",city:"Mississauga, ON"},{name:"COSMO'S SMOKED MEATS",city:"Thornton, ON"},{name:"CUCINETTA",city:"Concord, ON"},{name:"CULINARY STUDIO 2000",city:"Woodbridge, ON"},{name:"D & D MEATS",city:"Alliston, ON"},{name:"D'AVERSA BROS. BAKERY INC",city:"Woodbridge, ON"},{name:"DE LUCA SPECIALTY FOODS",city:"Oak Bluff, MB"},{name:"DELIZIA BAKERY LIMITED",city:"Brampton, ON"},{name:"DERI ITALIAN BAKERY",city:"Mississauga, ON"},{name:"DI GIOVANNI BAKERY",city:"Brampton, ON"},{name:"DI MANNO BAKERY LTD",city:"Concord, ON"},{name:"DOMENIC'S QUALITY MEAT",city:"Toronto, ON"},{name:"DRAGONE FOOD PRODUCTS INC",city:"Montreal-Nord, QC"},{name:"ECCOLO FOODSERVICE INC",city:"Toronto, ON"},{name:"EDDYSTONE MEAT",city:"Toronto, ON"},{name:"EMPIRE FOODS LTD",city:"Markham, ON"},{name:"EMSE FOODS",city:"Toronto, ON"},{name:"ESPRESSO BAKERY & DELI",city:"Toronto, ON"},{name:"FANTASTIC BAKERY & DELI INC",city:"Woodbridge, ON"},{name:"FARMER'S PICK",city:"Ottawa, ON"},{name:"FESTIVAL GIFT & VARIETY",city:"Toronto, ON"},{name:"FIESTA FARMS",city:"Toronto, ON"},{name:"FLANAGAN FOODSERVICE",city:"Kitchener, ON"},{name:"FOODLAND (BEETON)",city:"Beeton, ON"},{name:"FOODLAND (CALEDON EAST)",city:"Caledon, ON"},{name:"FOODLAND (PAPE MARKET)",city:"Toronto, ON"},{name:"FOODLAND (STROUD)",city:"Innisfil, ON"},{name:"FOODLAND (THORNCREST)",city:"Toronto, ON"},{name:"FOODLAND (TOTTENHAM)",city:"Tottenham, ON"},{name:"FORTINOS (QUEEN'S PLATE)",city:"Etobicoke, ON"},{name:"FORTINOS (LAWRENCE & ALLEN)",city:"North York, ON"},{name:"FORTINOS (LANGSTAFF)",city:"Woodbridge, ON"},{name:"FORTINOS (MAJOR MACKENZIE)",city:"Vaughan, ON"},{name:"FORTINOS (BOLTON)",city:"Bolton, ON"},{name:"FORTINOS (HWY 7 & ANSLEY)",city:"Vaughan, ON"},{name:"FRANCESCA ITALIAN BAKERY",city:"Scarborough, ON"},{name:"FRANK'S PLACE",city:"Vaughan, ON"},{name:"FRESCO'S DELI",city:"Thunder Bay, ON"},{name:"FRESH CO (ORANGEVILLE)",city:"Orangeville, ON"},{name:"FRESH CO (DUNDAS/RUNNYMEDE)",city:"Toronto, ON"},{name:"FRESH CO (MAJOR MACK)",city:"Woodbridge, ON"},{name:"FRESH CO (EGLINTON)",city:"Toronto, ON"},{name:"FRESH CO (DUNDAS/ERINDALE)",city:"Cooksville, ON"},{name:"FRESH CO (GLEN ERIN)",city:"Mississauga, ON"},{name:"FRIDAY HARBOUR GENERAL STORE",city:"Innisfil, ON"},{name:"GFI DISTRIBUTING",city:"Vaughan, ON"},{name:"GIORGIO D CAFE ITALIANO",city:"Concord, ON"},{name:"GLOBAL CHEESE SHOPPE (NORSEMAN)",city:"Toronto, ON"},{name:"GLOBAL CHEESE SHOPPE (KENSINGTON)",city:"Toronto, ON"},{name:"GLOBE WHOLESALE MEATS INC.",city:"Toronto, ON"},{name:"GRANDE CHEESE (JEVLAN)",city:"Woodbridge, ON"},{name:"GRANDE CHEESE (KEELE)",city:"Maple, ON"},{name:"GRANDE CHEESE (MILVAN)",city:"Toronto, ON"},{name:"GRANDE CHEESE (ORFUS)",city:"Toronto, ON"},{name:"GRANDE CHEESE (YONGE)",city:"Richmond Hill, ON"},{name:"GREAT WEST ITALIAN IMP LTD.",city:"Calgary, AB"},{name:"GROUPE ALIMENTAIRE MIRON",city:"St. Laurent, QC"},{name:"HIGHLAND FARMS INC",city:"Mississauga, ON"},{name:"ICE CREAM PATIO",city:"Woodbridge, ON"},{name:"IJA FOODS",city:"Woodbridge, ON"},{name:"IL FORNELLO",city:"Mississauga, ON"},{name:"IL PAESANO PIZZA",city:"Etobicoke, ON"},{name:"IMPERIAL MEATS",city:"Vaughan, ON"},{name:"INTERNATIONAL CHEESE CO. LTD.",city:"Toronto, ON"},{name:"ITAL VERA PIZZA",city:"Woodbridge, ON"},{name:"ITALFOODS INC",city:"Carp, ON"},{name:"ITALIAN CENTRE SHOP #1 (NORTH)",city:"Edmonton, AB"},{name:"ITALIAN CENTRE SHOP #2 (SOUTH)",city:"Edmonton, AB"},{name:"ITALIAN CENTRE SHOP #3 (WEST)",city:"Edmonton, AB"},{name:"ITALIAN CENTRE SHOP #4 (CALGARY)",city:"Calgary, AB"},{name:"ITALIAN CENTRE SHOP #5 (SHERWOOD PARK)",city:"Sherwood Park, AB"},{name:"ITALIAN CENTRE SHOP #6",city:"Calgary, AB"},{name:"ITALIAN GARDEN RESTAURANT",city:"Brampton, ON"},{name:"ITALIAN STAR DELI INC",city:"Regina, SK"},{name:"ITALIAN SUPER MARKET",city:"Calgary, AB"},{name:"ITA-TRADING INC",city:"Toronto, ON"},{name:"JOHN BRIMO",city:""},{name:"JOIA RISTORANTE",city:"Aurora, ON"},{name:"JOLLY DRY CURED FOODS INC.",city:"Concord, ON"},{name:"JULIA'S GARDEN CENTRE",city:"Ballinafad, ON"},{name:"JUNNIO'S RESTAURANT",city:"Concord, ON"},{name:"LA FARINA BAKERY (NIAGARA FALLS)",city:"Niagara Falls, ON"},{name:"LA ROSE BAKERY 2000 INC.",city:"Toronto, ON"},{name:"LADY YORK FOODS",city:"Toronto, ON"},{name:"LAGO ITALIAN BAKERY INC.",city:"Richmond Hill, ON"},{name:"LAMANNA'S BAKERY CAFE FINE FOODS INC.",city:"Scarborough, ON"},{name:"LAZAR BAKERY",city:"Mississauga, ON"},{name:"LECCE'S FINEST FOODS",city:"Calgary, AB"},{name:"LINA'S ITALIAN DISTRIBUTION",city:"Calgary, AB"},{name:"LOBLAW INC.",city:"Brampton, ON"},{name:"LOBLAW WAAS",city:"Ajax, ON"},{name:"LONGO'S SUPPORT CENTRE",city:"Vaughan, ON"},{name:"LORENZ FOODS",city:"Mississauga, ON"},{name:"LUC'S EUROPEAN MEATS",city:"Calgary, AB"},{name:"MACGREGOR'S MEAT & SEAFOOD",city:"Toronto, ON"},{name:"MACRI CATERING",city:"Woodbridge, ON"},{name:"MAMMA MARTINO'S PASTA & PIZZERIA",city:"Etobicoke, ON"},{name:"MAPLE BAKERY INC",city:"Maple, ON"},{name:"MAPLE TRI SUPERMARKET",city:"Concord, ON"},{name:"MARCELLO'S PIZZA (ST CLAIR)",city:"Toronto, ON"},{name:"MARCELLO'S PIZZERIA (VAUGHAN MILLS)",city:"Vaughan, ON"},{name:"MARCHESE IMPORTING & DISTRIBUTING",city:"Mississauga, ON"},{name:"MERCATO FINE FOODS",city:"Bolton, ON"},{name:"METRO ONTARIO INC.",city:"Etobicoke, ON"},{name:"MG CONSULTING LTD",city:"Maple Ridge, BC"},{name:"MIMI FOODS CASH & CARRY",city:"Concord, ON"},{name:"MOLINARO'S CATERING",city:"Mississauga, ON"},{name:"MOLISANA BAKERY (HWY 7)",city:"Woodbridge, ON"},{name:"MOLISANA BAKERY (AURORA)",city:"Newmarket, ON"},{name:"MONASTERY BAKERY",city:"Oakville, ON"},{name:"MONDO FOODS COMPANY LTD",city:"Winnipeg, MB"},{name:"MOSTO CALIFORNIA GRAPE LTD",city:"Weston, ON"},{name:"MR DAIRY AND FOOD DISTRIBUTING",city:"Toronto, ON"},{name:"MVR CASH & CARRY",city:"Toronto, ON"},{name:"NATIONS FRESH FOODS (BRAMPTON)",city:"Brampton, ON"},{name:"NATIONS FRESH FOODS (WOODBRIDGE)",city:"Mississauga, ON"},{name:"NINO D'AVERSA BAKERY (TORO ROAD)",city:"Toronto, ON"},{name:"NO FRILLS - ALESSANDRO'S",city:"Burlington, ON"},{name:"NO FRILLS - CARLO'S (YONGE)",city:"Toronto, ON"},{name:"NO FRILLS - DINO'S",city:"Vaughan, ON"},{name:"NO FRILLS - EMILIANO & ANA'S",city:"Toronto, ON"},{name:"NO FRILLS - JIM'S",city:"Toronto, ON"},{name:"NO FRILLS - JIM'S (NIAGARA)",city:"Niagara Falls, ON"},{name:"NO FRILLS - JOHN'S (INNISFIL)",city:"Innisfil, ON"},{name:"NO FRILLS - LEONETTI'S",city:"Toronto, ON"},{name:"NO FRILLS - MIKE'S (WOODBRIDGE)",city:"Woodbridge, ON"},{name:"NO FRILLS - MIKE'S (LANSDOWNE)",city:"Toronto, ON"},{name:"NO FRILLS - NADIA'S",city:"Scarborough, ON"},{name:"NO FRILLS - NICK'S (BARRIE)",city:"Barrie, ON"},{name:"NO FRILLS - REALI'S",city:"Bradford, ON"},{name:"NO FRILLS - SAM & NANCY",city:"Toronto, ON"},{name:"NO FRILLS - SAM'S",city:"Tottenham, ON"},{name:"NO FRILLS - STEVE'S",city:"Etobicoke, ON"},{name:"NO FRILLS - VANSPALLS",city:"Markham, ON"},{name:"NO FRILLS - VINCE & FRANCA",city:"Concord, ON"},{name:"NO FRILLS - VISCONTI'S (NOBLETON)",city:"Nobleton, ON"},{name:"NO FRILLS - VITO'S",city:"Mississauga, ON"},{name:"NOSSO TALHO",city:"Toronto, ON"},{name:"NOTO BROS. WHOLESALE MEATS LTD.",city:"Woodbridge, ON"},{name:"NOVE RISTORANTE LTD.",city:"Woodbridge, ON"},{name:"NOVELLO DESSERTS",city:"Markham, ON"},{name:"OAK RIDGES FOOD MARKET",city:"Thornhill, ON"},{name:"OAKWOOD PIZZA",city:"Toronto, ON"},{name:"OCEANS SUPERMARKET (WEST DR)",city:"Brampton, ON"},{name:"PALMA PASTA",city:"Mississauga, ON"},{name:"PARAMOUNT EVENT VENUE",city:"Woodbridge, ON"},{name:"PAVAO MEATS & DELI",city:"Toronto, ON"},{name:"PINO'S GET FRESH",city:"Sault Ste Marie, ON"},{name:"PISA FOODS AND DISTRIBUTING LTD",city:"Mississauga, ON"},{name:"PIZZA BANFI LTD.",city:"Toronto, ON"},{name:"PORTAGE BAKERY INC.",city:"Niagara Falls, ON"},{name:"POSTA ITALBAR CUCINA",city:"Mississauga, ON"},{name:"PREP CULINARY INC",city:"Mississauga, ON"},{name:"PRINGLE CREEK MARKET",city:"Whitby, ON"},{name:"PRONTO WHOLESALE",city:"Tecumseh, ON"},{name:"QUEEN'S PASTA",city:"Etobicoke, ON"},{name:"R BAKERY",city:"Toronto, ON"},{name:"REA FOODS INC.",city:"Woodbridge, ON"},{name:"REXDALE FOODS",city:"Woodbridge, ON"},{name:"RUI GOMES MEATS & FOOD MARKET",city:"Toronto, ON"},{name:"RUSTIC ITALIAN BAKERY",city:"Toronto, ON"},{name:"RUSTO FINE FOODS LTD",city:"Mississauga, ON"},{name:"S.V. LA COSTA",city:"Woodbridge, ON"},{name:"SABRINA WHOLESALE FOODS",city:"Concord, ON"},{name:"SAN ANTONIO SEAFOOD MARKET",city:"Woodbridge, ON"},{name:"SAN FRANCISCO CAFE (STEELES)",city:"Woodbridge, ON"},{name:"SAN REMO BAKERY",city:"Etobicoke, ON"},{name:"SANAGAN'S MEAT LOCKER LTD.",city:"Toronto, ON"},{name:"SEACORE SEAFOOD DEPOT",city:"Woodbridge, ON"},{name:"SETTE CUCINA INC",city:"Toronto, ON"},{name:"SIDERNO QUALITY MEATS",city:"Maple, ON"},{name:"SILANI SWEET CHEESE LTD.",city:"Woodbridge, ON"},{name:"SOBEYS (ANGUS)",city:"Angus, ON"},{name:"SOBEYS (BRADFORD)",city:"Bradford, ON"},{name:"SOBEYS (MILTON)",city:"Milton, ON"},{name:"SOBEYS (ACTON)",city:"Acton, ON"},{name:"SOBEYS (FLAMBOROUGH)",city:"Waterdown, ON"},{name:"SOBEYS (BARRIE)",city:"Barrie, ON"},{name:"SOBEYS (ORANGEVILLE)",city:"Orangeville, ON"},{name:"SOBEYS (MAYFIELD)",city:"Brampton, ON"},{name:"SOO TRIO FOODS INC",city:"Sault Ste Marie, ON"},{name:"SPEZIALE FINE FOODS LIMITED",city:"Cookstown, ON"},{name:"SPOLUMBO'S FINE FOODS & DELI",city:"Calgary, AB"},{name:"ST. PHILLIPS BAKERY (NOBLETON)",city:"Nobleton, ON"},{name:"ST. PHILLIPS BAKERY (MAPLE)",city:"Maple, ON"},{name:"ST. PHILLIPS BAKERY (WOODBRIDGE)",city:"Woodbridge, ON"},{name:"SUPERIOR MEAT AND BAKERY LTD.",city:"Barrie, ON"},{name:"SYSCO TORONTO",city:"Mississauga, ON"},{name:"TARA FOODS INC.",city:"Toronto, ON"},{name:"TAVORA FOODS (ST CLAIR)",city:"Toronto, ON"},{name:"TAVORA FOODS (DUNDAS)",city:"Mississauga, ON"},{name:"TEMP TRANSPORT INC",city:"Mississauga, ON"},{name:"THE APPLE MARKET",city:"Mississauga, ON"},{name:"THE BUTCHER SHOPPE",city:"Etobicoke, ON"},{name:"THE CHEFS WAREHOUSE",city:"Mississauga, ON"},{name:"THE ITALIAN BAKERY INC.",city:"Barrie, ON"},{name:"THE JEWEL EVENT CENTRE",city:"Woodbridge, ON"},{name:"THE MEAT MOB",city:"Maple, ON"},{name:"TJ MEATS",city:"Mississauga, ON"},{name:"TOTERA FINE FOODS",city:"Maple, ON"},{name:"TRADING POST QUALITY FOODS LIMITED",city:"Port Perry, ON"},{name:"TRE MARI BAKERY",city:"Toronto, ON"},{name:"TRE ROSE BAKERY LTD.",city:"Etobicoke, ON"},{name:"TRIPLE A CHEESE",city:"Mississauga, ON"},{name:"TRUSCOTT BAKERY",city:"Mississauga, ON"},{name:"UNIVERSAL EVENT SPACE",city:"Woodbridge, ON"},{name:"VENERICA MEATS INC",city:"Toronto, ON"},{name:"VENU EVENT SPACE",city:"Vaughan, ON"},{name:"VERSACOLD LOGISTICS SERVICES",city:"Vaughan, ON"},{name:"VICI 11 BAKERY & CAFE LTD",city:"Woodbridge, ON"},{name:"VILLA LEONARDO GAMBIN",city:"Woodbridge, ON"},{name:"VINCE'S CURED MEATS",city:"Niagara Falls, ON"},{name:"VINCE'S MARKET (NEWMARKET)",city:"Newmarket, ON"},{name:"VINCE'S MARKET (SHARON)",city:"Sharon, ON"},{name:"VINCE'S MARKET (UXBRIDGE)",city:"Uxbridge, ON"},{name:"VINCE'S MARKET (TOTTENHAM)",city:"Tottenham, ON"},{name:"WAGENER'S MEAT PRODUCTS",city:"Toronto, ON"},{name:"WESTPORT MEATS",city:"Mississauga, ON"},{name:"WORLD MEATS INC",city:"Mississauga, ON"},{name:"YUMMY MARKET (DUFFERIN)",city:"Toronto, ON"},{name:"YUMMY MARKET (MAJOR MACKENZIE)",city:"Maple, ON"},{name:"ZADI FOODS LIMITED",city:"North York, ON"},{name:"ZAFFERANO RISTORANTE",city:"Woodbridge, ON"}];
+
+const PRODUCTS=[{id:226,code:"226",name:"Genova Mild Whole",cat:"Genova"},{id:2265,code:"2265",name:"Genova Mild 1/2",cat:"Genova"},{id:228,code:"228",name:"Genova Hot Whole",cat:"Genova"},{id:2285,code:"2285",name:"Genova Hot 1/2",cat:"Genova"},{id:224,code:"224",name:"Sopp Mild Small x1",cat:"Soppressata"},{id:2246,code:"2246",name:"Sopp Mild Small x6",cat:"Soppressata"},{id:225,code:"225",name:"Calabrese Small x1",cat:"Soppressata"},{id:2256,code:"2256",name:"Calabrese Small x6",cat:"Soppressata"},{id:235,code:"235",name:"Sopp Mild Big Whole",cat:"Soppressata"},{id:2355,code:"2355",name:"Sopp Mild Big 1/2",cat:"Soppressata"},{id:236,code:"236",name:"Calabrese Big Whole",cat:"Soppressata"},{id:2365,code:"2365",name:"Calabrese Big 1/2",cat:"Soppressata"},{id:2300,code:"2300",name:"Casa Mild Whole",cat:"Casa"},{id:2305,code:"2305",name:"Casa Mild 1/2",cat:"Casa"},{id:2310,code:"2310",name:"Casa Hot Whole",cat:"Casa"},{id:2315,code:"2315",name:"Casa Hot 1/2",cat:"Casa"},{id:233,code:"233",name:"Cacc Mild VP x2",cat:"Cacciatore"},{id:2330,code:"2330",name:"Cacc Mild VP x10",cat:"Cacciatore"},{id:2335,code:"2335",name:"Cacc Mild Long VP x2",cat:"Cacciatore"},{id:234,code:"234",name:"Cacc Hot VP x2",cat:"Cacciatore"},{id:2340,code:"2340",name:"Cacc Hot VP x10",cat:"Cacciatore"},{id:2345,code:"2345",name:"Cacc Hot Long VP x2",cat:"Cacciatore"},{id:2405,code:"2405",name:"Cacc Mild Fen Long x2",cat:"Cacciatore"},{id:2415,code:"2415",name:"Cacc Hot Fen Long x2",cat:"Cacciatore"},{id:2334,code:"2334",name:"Cacc Mild VP x4",cat:"Cacciatore"},{id:2344,code:"2344",name:"Cacc Hot VP x4",cat:"Cacciatore"},{id:8223,code:"8223",name:"Cacc Mild Natural VP x3",cat:"Cacciatore"},{id:8243,code:"8243",name:"Cacc Hot Natural VP x3",cat:"Cacciatore"},{id:660,code:"660",name:"Prosc Mild Whole",cat:"Prosciutto"},{id:6605,code:"6605",name:"Prosc Mild 1/2",cat:"Prosciutto"},{id:661,code:"661",name:"Prosc Hot Whole",cat:"Prosciutto"},{id:6615,code:"6615",name:"Prosc Hot 1/2",cat:"Prosciutto"},{id:898,code:"898",name:"Prosc Whole Import",cat:"Prosciutto"},{id:666,code:"666",name:"Cap Dry Mild Whole",cat:"Capicola"},{id:6665,code:"6665",name:"Cap Dry Mild 1/2",cat:"Capicola"},{id:667,code:"667",name:"Cap Dry Hot Whole",cat:"Capicola"},{id:6675,code:"6675",name:"Cap Dry Hot 1/2",cat:"Capicola"},{id:3304,code:"3304",name:"Cook Cap Mild x4",cat:"Capicola"},{id:330,code:"330",name:"Cook Cap Mild x16",cat:"Capicola"},{id:3324,code:"3324",name:"Cook Cap Hot x4",cat:"Capicola"},{id:332,code:"332",name:"Cook Cap Hot x16",cat:"Capicola"},{id:550,code:"550",name:"Pancetta Round Whole",cat:"Pancetta"},{id:555,code:"555",name:"Pancetta Flat",cat:"Pancetta"},{id:556,code:"556",name:"Pancetta Flat Hot",cat:"Pancetta"},{id:112,code:"112",name:"Mortadella Baby",cat:"Mortadella"},{id:113,code:"113",name:"Mortadella Media",cat:"Mortadella"},{id:1145,code:"1145",name:"Mortadella Big 1/2",cat:"Mortadella"},{id:1165,code:"1165",name:"Mortadella Big 1/2 Hot",cat:"Mortadella"},{id:222,code:"222",name:"Salametti Mild Natural",cat:"Salametti"},{id:223,code:"223",name:"Salametti Hot Natural",cat:"Salametti"},{id:440,code:"440",name:"Pepp Sliced (6 kg)",cat:"Pepperoni"},{id:777,code:"777",name:"Mild Sals Loose",cat:"Pepperoni"},{id:778,code:"778",name:"Hot Sals Loose",cat:"Pepperoni"},{id:808,code:"808",name:"Liver Cacc VP x4",cat:"Other Meats"},{id:7774,code:"7774",name:"Mild VP x4",cat:"Frozen Sausage"},{id:7784,code:"7784",name:"Hot VP x4",cat:"Frozen Sausage"},{id:7804,code:"7804",name:"Mild Fen VP x4",cat:"Frozen Sausage"},{id:7814,code:"7814",name:"Hot Fen x4",cat:"Frozen Sausage"},{id:7824,code:"7824",name:"Rose/Garlic VP x4",cat:"Frozen Sausage"},{id:7825,code:"7825",name:"Honey Garlic VP x4",cat:"Frozen Sausage"},{id:7826,code:"7826",name:"Rapini VP x4",cat:"Frozen Sausage"},{id:7785,code:"7785",name:"Breakfast VP x10",cat:"Frozen Sausage"},{id:7786,code:"7786",name:"Maple Breakfast VP x10",cat:"Frozen Sausage"},{id:820,code:"820",name:"Mild Sausage Kisses",cat:"Frozen Sausage"},{id:822,code:"822",name:"Hot Sausage Kisses",cat:"Frozen Sausage"},{id:810,code:"810",name:"Barese Frozen Coil",cat:"Frozen Sausage"},{id:710,code:"710",name:"Mild Sausage Rolls",cat:"Frozen Sausage"},{id:712,code:"712",name:"Hot Sausage Rolls",cat:"Frozen Sausage"},{id:811,code:"811",name:"Mild Thin VP x7",cat:"Frozen Sausage"},{id:812,code:"812",name:"Hot Thin VP x7",cat:"Frozen Sausage"},{id:8054,code:"8054",name:"Liver VP x4",cat:"Frozen Sausage"},{id:7770,code:"7770",name:'Mild Frozen 8"',cat:"Frozen Sausage"},{id:840,code:"840",name:"Musetti x8",cat:"Frozen Sausage"}];
+
+const CATS=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+let activeCat="All", filter="", orderItems=[], customId=9000, customer=null, shipTo=null;
+
+function findShipTos(name){
+  if(SHIP_TO[name]) return SHIP_TO[name];
+  for(const k of Object.keys(SHIP_TO)){
+    const a=name.toUpperCase().split('(')[0].trim(), b=k.toUpperCase().split('(')[0].trim();
+    if(a.includes(b)||b.includes(a)) return SHIP_TO[k];
+  }
+  return null;
+}
+
+function renderCustomer(){
+  const ui=document.getElementById('customerUI'), st=document.getElementById('shipToUI');
+  if(customer){
+    ui.innerHTML=`<div class="selected-pill"><div><div class="selected-pill-name">${customer.name}</div>${customer.city?`<div class="selected-pill-sub">${customer.city}</div>`:''}</div><button class="pill-clear" onclick="clearCustomer()">×</button></div>`;
+    const addrs=findShipTos(customer.name);
+    if(addrs&&addrs.length){
+      st.innerHTML=`<div style="margin-top:14px"><label>Ship-to address</label><div class="shipto-list">${addrs.map((a,i)=>`<button class="shipto-btn${shipTo===a?' active':''}" onclick="pickShipTo(${i})">${a}</button>`).join('')}</div></div>`;
+    } else { st.innerHTML=''; shipTo=null; }
+  } else {
+    ui.innerHTML=`<div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="custInput" placeholder="Search customer…" oninput="custSearch(this.value)" onfocus="custSearch(this.value)" autocomplete="off"/><div class="dropdown" id="custDrop" style="display:none"></div></div>`;
+    st.innerHTML=''; shipTo=null;
+  }
+}
+function custSearch(v){
+  const dd=document.getElementById('custDrop');if(!dd)return;
+  const q=v.toLowerCase().trim();
+  const m=q?CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q)).slice(0,12):CUSTOMERS.slice(0,10);
+  if(!m.length){dd.style.display='none';return;}
+  dd.innerHTML=m.map(c=>`<div class="dropdown-item" onclick="pickCustomer(${CUSTOMERS.indexOf(c)})"><div class="dropdown-name">${c.name}</div>${c.city?`<div class="dropdown-city">${c.city}</div>`:''}</div>`).join('');
+  dd.style.display='block';
+}
+function pickCustomer(i){customer=CUSTOMERS[i];shipTo=null;renderCustomer();}
+function clearCustomer(){customer=null;shipTo=null;renderCustomer();}
+function pickShipTo(i){const a=findShipTos(customer.name);shipTo=a[i];renderCustomer();}
+document.addEventListener('click',e=>{const w=document.querySelector('.search-wrap'),dd=document.getElementById('custDrop');if(w&&dd&&!w.contains(e.target))dd.style.display='none';});
+
+function renderCats(){
+  document.getElementById('catScroll').innerHTML=CATS.map(c=>`<button class="cat-btn${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){activeCat=c;document.getElementById('searchInput').value='';filter='';renderCats();renderProducts();}
+function filterProducts(){filter=document.getElementById('searchInput').value.toLowerCase();if(filter)activeCat="All";renderCats();renderProducts();}
+function renderProducts(){
+  const g=document.getElementById('productGrid');
+  const v=PRODUCTS.filter(p=>(activeCat==="All"||p.cat===activeCat)&&(!filter||p.name.toLowerCase().includes(filter)||p.code.includes(filter)));
+  g.innerHTML=v.length?v.map(p=>{const s=orderItems.find(o=>o.id===p.id);return`<button class="product-tile${s?' active':''}" onclick="toggleProduct(${p.id})"><div class="tile-code">${p.code}</div><div class="tile-name">${p.name}</div></button>`;}).join(''):'<div class="empty-state" style="grid-column:1/-1">No products found.</div>';
+}
+function toggleProduct(id){const p=PRODUCTS.find(p=>p.id===id),i=orderItems.findIndex(o=>o.id===id);if(i>=0)orderItems.splice(i,1);else orderItems.push({id:p.id,code:p.code,name:p.name,qty:1});renderProducts();renderOrder();updateBadge();}
+function addCustom(){const n=document.getElementById('customName').value.trim();if(!n){toast('Enter an item name','error');return;}orderItems.push({id:customId++,code:'—',name:n,qty:1});document.getElementById('customName').value='';renderOrder();updateBadge();}
+function changeQty(id,d){const i=orderItems.find(o=>o.id===id);if(!i)return;i.qty=Math.max(1,i.qty+d);renderOrder();}
+function removeItem(id){orderItems=orderItems.filter(o=>o.id!==id);renderOrder();renderProducts();updateBadge();}
+function updateBadge(){const b=document.getElementById('orderBadge');b.textContent=orderItems.length;b.style.display=orderItems.length?'inline-flex':'none';}
+function renderOrder(){
+  const c=document.getElementById('orderList');
+  if(!orderItems.length){c.innerHTML='<div class="empty-state">No items selected yet.</div>';return;}
+  c.innerHTML=`<div class="order-list">${orderItems.map(i=>`<div class="order-row"><div class="order-info"><div class="order-name">${i.name}</div><div class="order-code">Code: ${i.code}</div></div><div class="qty-wrap"><button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button><div class="qty-num">${i.qty}</div><button class="qty-btn" onclick="changeQty(${i.id},1)">+</button></div><button class="del-btn" onclick="removeItem(${i.id})">🗑</button></div>`).join('')}</div>`;
+}
+function toast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3200);}
+
+async function submitOrder(){
+  const svc=document.getElementById('ejServiceId').value.trim(),tpl=document.getElementById('ejTemplateId').value.trim(),key=document.getElementById('ejPublicKey').value.trim();
+  if(!svc||!tpl||!key){toast('Fill in EmailJS credentials','error');return;}
+  if(!customer){toast('Select a customer','error');return;}
+  if(!orderItems.length){toast('Add at least one item','error');return;}
+  const addrs=findShipTos(customer.name);
+  if(addrs&&addrs.length&&!shipTo){toast('Select a ship-to address','error');return;}
+  const lines=orderItems.map(i=>`• [${i.code}] ${i.name} — Qty: ${i.qty}`).join('\n');
+  const date=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const notes=document.getElementById('specialNotes').value.trim();
+  const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='Sending…';
+  try{
+    emailjs.init({publicKey:key});
+    await emailjs.send(svc,tpl,{customer_name:customer.name,customer_city:customer.city||'',ship_to:shipTo||'Same as billing',order_items:lines,order_date:date,item_count:orderItems.length,special_notes:notes||'None'});
+    toast('Order sent! ✓','success');
+    orderItems=[];customer=null;shipTo=null;document.getElementById('specialNotes').value='';
+    renderCustomer();renderProducts();renderOrder();updateBadge();
+  }catch(err){toast(`Error: ${err.text||err.message||'Check credentials'}`, 'error');}
+  btn.disabled=false;btn.textContent='📧 Send Order by Email';
+}
+
+renderCustomer();renderCats();renderProducts();
+</script>
+</body>
+</html>
