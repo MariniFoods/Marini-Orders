@@ -49,7 +49,7 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
 .pt.on .pc{color:var(--green);}
 .pt.on .pn2{color:var(--green-dark);}
 .olist{display:flex;flex-direction:column;}
-.orow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.orow{display:flex;align-items:flex-start;gap:10px;padding:16px 0;border-bottom:1px solid var(--border);}
 .orow:last-child{border-bottom:none;}
 .oi{flex:1;min-width:0;}
 .on2{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -179,14 +179,16 @@ function toggleProd(id){
 function addCustom(){const n=document.getElementById('custItem').value.trim();if(!n){showToast('Enter an item name','error');return;}orderItems.push({id:customId++,code:'—',name:n,qty:1});document.getElementById('custItem').value='';renderOrder();updateBdg();}
 function chQty(id,d){const i=orderItems.find(o=>o.id===id);if(!i)return;i.qty=Math.max(1,i.qty+d);renderOrder();}
 function chKg(id,v){const i=orderItems.find(o=>o.id===id);if(!i)return;i.kg=v;}
+function chLot(id,v){const i=orderItems.find(o=>o.id===id);if(!i)return;i.lot=v;}
 function delItem(id){orderItems=orderItems.filter(o=>o.id!==id);renderOrder();renderProds();updateBdg();}
 function updateBdg(){const b=document.getElementById('bdg');b.textContent=orderItems.length;b.style.display=orderItems.length?'inline-flex':'none';}
 function renderOrder(){
   const c=document.getElementById('olist');
   if(!orderItems.length){c.innerHTML='<div class="es">No items selected yet.</div>';return;}
   c.innerHTML='<div class="olist">'+orderItems.map(i=>{
-    const kgField=(i.kg!==undefined)?'<div style="display:flex;align-items:center;gap:4px;margin-top:4px;"><input type="number" min="0" step="0.1" placeholder="kg" value="'+i.kg+'" onchange="chKg('+i.id+',this.value)" style="width:70px;padding:4px 8px;font-size:13px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg);"/><span style="font-size:12px;color:var(--text2)">kg</span></div>':'';
-    return'<div class="orow"><div class="oi"><div class="on2">'+i.name+'</div><div class="oc">Code: '+i.code+'</div>'+kgField+'</div><div class="qw"><button class="qb" onclick="chQty('+i.id+',-1)">−</button><div class="qn">'+i.qty+'</div><button class="qb" onclick="chQty('+i.id+',1)">+</button></div><button class="db" onclick="delItem('+i.id+')">🗑</button></div>';
+    const kgField=(i.kg!==undefined)?'<div style="display:flex;align-items:center;gap:4px;margin-top:8px;"><input type="number" min="0" step="0.1" placeholder="kg" value="'+i.kg+'" onchange="chKg('+i.id+',this.value)" style="width:70px;padding:4px 8px;font-size:13px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg);"/><span style="font-size:12px;color:var(--text2)">kg</span></div>':'';
+    const lotField='<div style="display:flex;align-items:center;gap:4px;margin-top:8px;"><span style="font-size:12px;color:var(--text2);white-space:nowrap;flex-shrink:0;">Lot #</span><input type="text" placeholder="Lot number" value="'+(i.lot||'')+'" onchange="chLot('+i.id+',this.value)" style="width:130px;padding:4px 8px;font-size:13px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg);"/></div>';
+    return'<div class="orow" style="padding:16px 0;"><div class="oi"><div class="on2">'+i.name+'</div><div class="oc">Code: '+i.code+'</div>'+kgField+lotField+'</div><div class="qw"><button class="qb" onclick="chQty('+i.id+',-1)">−</button><div class="qn">'+i.qty+'</div><button class="qb" onclick="chQty('+i.id+',1)">+</button></div><button class="db" onclick="delItem('+i.id+')">🗑</button></div>';
   }).join('')+'</div>';
 }
 function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast',3200);}
@@ -199,7 +201,7 @@ async function submitOrder(){
   const addrs=getShipTos(selCust.name);
   if(addrs&&addrs.length&&!selShipTo){showToast('Select a ship-to address','error');return;}
   const date=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const lines=orderItems.map(i=>'['+i.code+'] '+i.name+' x'+i.qty+(i.kg!==undefined&&i.kg!==''?' / '+i.kg+'kg':'')).join('\n');
+  const lines=orderItems.map(i=>i.code+' '+i.name+' x'+i.qty+(i.kg!==undefined&&i.kg!==''?' / '+i.kg+'kg':'')+(i.lot&&i.lot!==''?' | Lot: '+i.lot:'')).join('\n');
   const notes=document.getElementById('notes').value.trim()||'None';
   const btn=document.getElementById('subBtn');btn.disabled=true;btn.textContent='Sending...';
   try{
