@@ -30,8 +30,6 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
 .si{position:relative;}
 .si input{padding-left:38px;}
 .sic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;}
-select{width:100%;padding:12px 14px;font-size:16px;border:1.5px solid var(--border);border-radius:var(--rs);background:var(--bg);color:var(--text);outline:none;-webkit-appearance:none;font-family:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B67' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
-select:focus{border-color:var(--green);background-color:#fff;}
 .pill{display:flex;align-items:center;justify-content:space-between;background:var(--green-light);border:1.5px solid var(--green);border-radius:var(--rs);padding:10px 14px;}
 .pn{font-size:15px;font-weight:600;color:var(--green-dark);}
 .ps{font-size:12px;color:var(--green);margin-top:2px;}
@@ -83,17 +81,15 @@ select:focus{border-color:var(--green);background-color:#fff;}
   <div class="hdr-title">Order Form</div>
 </div>
 <div class="wrap">
-
 <div class="card">
   <div class="ch"><div class="ci ca">⚙️</div><div class="ct">EmailJS Setup <span style="font-size:12px;font-weight:400;color:var(--text2)">(one-time)</span></div></div>
   <div class="cb2">
     <div class="cfg"><label>Service ID</label><input type="text" id="ejSvc" placeholder="service_abc123" autocomplete="off"/></div>
     <div class="cfg"><label>Template ID</label><input type="text" id="ejTpl" placeholder="template_xyz" autocomplete="off"/></div>
     <div class="cfg"><label>Public Key</label><input type="text" id="ejKey" placeholder="Your EmailJS public key" autocomplete="off"/></div>
-    <p class="hint">Get these at <a href="https://www.emailjs.com" target="_blank">emailjs.com</a> → Account → API Keys</p>
+    <p class="hint">Get these at <a href="https://www.emailjs.com" target="_blank">emailjs.com</a></p>
   </div>
 </div>
-
 <div class="card">
   <div class="ch"><div class="ci cb">🏪</div><div class="ct">Customer</div></div>
   <div class="cb2">
@@ -101,7 +97,6 @@ select:focus{border-color:var(--green);background-color:#fff;}
     <div id="stUI"></div>
   </div>
 </div>
-
 <div class="card">
   <div class="ch"><div class="ci cg">📦</div><div class="ct">Products <span id="bdg" style="display:none" class="bdg">0</span></div></div>
   <div class="cb2" style="padding-bottom:6px;">
@@ -110,101 +105,66 @@ select:focus{border-color:var(--green);background-color:#fff;}
     <div class="pgrid" id="pgrid"></div>
   </div>
 </div>
-
 <div class="card">
   <div class="ch"><div class="ci cp">✏️</div><div class="ct">Add custom item</div></div>
   <div class="cb2"><div class="cr"><input type="text" id="custItem" placeholder="Item name…"/><button class="ab" onclick="addCustom()">+ Add</button></div></div>
 </div>
-
 <div class="card">
   <div class="ch"><div class="ci cg">🧾</div><div class="ct">Order Summary</div></div>
   <div class="cb2" style="padding:0 16px;"><div id="olist"><div class="es">No items selected yet.</div></div></div>
 </div>
-
 <div class="card">
   <div class="ch"><div class="ci ca">📝</div><div class="ct">Special Notes</div></div>
   <div class="cb2"><textarea id="notes" placeholder="e.g. leave at back door, call before delivery…"></textarea></div>
 </div>
-
 <button class="sub" id="subBtn" onclick="submitOrder()">📧 Send Order by Email</button>
 </div>
 <div class="toast" id="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-// ── DATA ──────────────────────────────────────────────
-const CUSTOMERS = [
+const CUSTOMERS=[
 "117 MEATS & PANTRY|Toronto, ON","255 BY ALTA ROSSA RISTORANTE|Vaughan, ON","A1 ALFA DISTRIBUTORS|Woodbridge, ON","ABRUZZI VARIETY|North York, ON","AGOSTINO'S DELI & BAKERY|Thunder Bay, ON","AIDA'S PINE VALLEY BAKERY INC|Woodbridge, ON","ALBERTA CHEESE COMPANY LTD.|Calgary, AB","ALFA FOODSERVICE|Concord, ON","ALIMENTS DUCATO FOODS|Montreal-Nord, QC","ALL SPECIAL WHOLESALE|Ajax, ON","ANGELA'S DELI|Hamilton, ON","ANGELO NICOSIA DISTRIBUTING|Brampton, ON","ANGEL'S BAKERY & DELI|Toronto, ON","AURORA IMPORTING & DISTRIBUTING LTD.|Toronto, ON","BELLAGIO BANQUET HALL|Vaughan, ON","BELLVUE MANOR|Concord, ON","BITONDO'S PIZZERIA|Toronto, ON","BLOOR MEAT MARKET LTD.|Toronto, ON","BOLTON PIZZA PANINI|Bolton, ON","BORGES FOODS LTD.|Mississauga, ON","BRADLEY MEATS|Concord, ON","BRETTONE RISTORANTE|Woodbridge, ON","BRITANNIA ITALIAN BAKERY|Mississauga, ON","BRUNO'S FINE FOODS|Etobicoke, ON","BUON GIORNO CAFFE & PANINI|Etobicoke, ON","BURNHAMTHORPE FRUIT MARKET|Mississauga, ON","BURTON MEATS INC|Mississauga, ON","BUZZ BUZZ PIZZA|Toronto, ON","CAFE DIPLOMATICO|Toronto, ON","CAFE MIA ITALIAN BAKERY|Toronto, ON","CALABRIA BELLA FINE FOOD IMPORTERS|Ottawa, ON","CALDENSE BAKERY|Woodbridge, ON","CALIFORNIA SANDWICHES (CHESSWOOD)|Toronto, ON","CALIFORNIA SANDWICHES (WOODBRIDGE)|Woodbridge, ON","CAPPUCCINO BAKERY INC|Nobleton, ON","CARLO FOODS|Woodbridge, ON","CATALDI FRESH MARKET INC|Woodbridge, ON","CATALDI FRESH MARKET (KEELE)|Toronto, ON","CAV-TAL FOODS LTD.|Thunder Bay, ON","CENTENNIAL FOOD GROUP|Richmond Hill, ON","CHARLES DISTRIBUTORS|Hamilton, ON","CHICAGO 58 FOOD PRODUCTS|Woodbridge, ON","CIOFFI'S MEAT MARKET|Burnaby, BC","CLASSIC TOUCH FOODS|Markham, ON","COLANGELO SUPERMARKET|Scarborough, ON","COLUMBUS MEAT MARKET LTD|Vancouver, BC","COMMISSO'S FRESH FOODS|Niagara Falls, ON","CONCORD FOOD CENTRE|Thornhill, ON","CORDI BAKERY|Mississauga, ON","COSMO'S SMOKED MEATS|Thornton, ON","CUCINETTA|Concord, ON","CULINARY STUDIO 2000|Woodbridge, ON","D & D MEATS|Alliston, ON","D'AVERSA BROS. BAKERY INC|Woodbridge, ON","DE LUCA SPECIALTY FOODS|Oak Bluff, MB","DELIZIA BAKERY LIMITED|Brampton, ON","DERI ITALIAN BAKERY|Mississauga, ON","DI GIOVANNI BAKERY|Brampton, ON","DI MANNO BAKERY LTD|Concord, ON","DOMENIC'S QUALITY MEAT|Toronto, ON","DRAGONE FOOD PRODUCTS INC|Montreal-Nord, QC","ECCOLO FOODSERVICE INC|Toronto, ON","EDDYSTONE MEAT|Toronto, ON","EMPIRE FOODS LTD|Markham, ON","EMSE FOODS|Toronto, ON","ESPRESSO BAKERY & DELI|Toronto, ON","FANTASTIC BAKERY & DELI INC|Woodbridge, ON","FARMER'S PICK|Ottawa, ON","FESTIVAL GIFT & VARIETY|Toronto, ON","FIESTA FARMS|Toronto, ON","FLANAGAN FOODSERVICE|Kitchener, ON","FOODLAND (BEETON)|Beeton, ON","FOODLAND (CALEDON EAST)|Caledon, ON","FOODLAND (PAPE MARKET)|Toronto, ON","FOODLAND (STROUD)|Innisfil, ON","FOODLAND (THORNCREST)|Toronto, ON","FOODLAND (TOTTENHAM)|Tottenham, ON","FORTINOS (QUEEN'S PLATE)|Etobicoke, ON","FORTINOS (LAWRENCE & ALLEN)|North York, ON","FORTINOS (LANGSTAFF)|Woodbridge, ON","FORTINOS (MAJOR MACKENZIE)|Vaughan, ON","FORTINOS (BOLTON)|Bolton, ON","FORTINOS (HWY 7 & ANSLEY)|Vaughan, ON","FRANCESCA ITALIAN BAKERY|Scarborough, ON","FRANK'S PLACE|Vaughan, ON","FRESCO'S DELI|Thunder Bay, ON","FRESH CO (ORANGEVILLE)|Orangeville, ON","FRESH CO (DUNDAS/RUNNYMEDE)|Toronto, ON","FRESH CO (MAJOR MACK)|Woodbridge, ON","FRESH CO (EGLINTON)|Toronto, ON","FRESH CO (DUNDAS/ERINDALE)|Cooksville, ON","FRESH CO (GLEN ERIN)|Mississauga, ON","FRIDAY HARBOUR GENERAL STORE|Innisfil, ON","GFI DISTRIBUTING|Vaughan, ON","GIORGIO D CAFE ITALIANO|Concord, ON","GLOBAL CHEESE SHOPPE (NORSEMAN)|Toronto, ON","GLOBAL CHEESE SHOPPE (KENSINGTON)|Toronto, ON","GLOBE WHOLESALE MEATS INC.|Toronto, ON","GRANDE CHEESE (JEVLAN)|Woodbridge, ON","GRANDE CHEESE (KEELE)|Maple, ON","GRANDE CHEESE (MILVAN)|Toronto, ON","GRANDE CHEESE (ORFUS)|Toronto, ON","GRANDE CHEESE (YONGE)|Richmond Hill, ON","GREAT WEST ITALIAN IMP LTD.|Calgary, AB","GROUPE ALIMENTAIRE MIRON|St. Laurent, QC","HIGHLAND FARMS INC|Mississauga, ON","ICE CREAM PATIO|Woodbridge, ON","IJA FOODS|Woodbridge, ON","IL FORNELLO|Mississauga, ON","IL PAESANO PIZZA|Etobicoke, ON","IMPERIAL MEATS|Vaughan, ON","INTERNATIONAL CHEESE CO. LTD.|Toronto, ON","ITAL VERA PIZZA|Woodbridge, ON","ITALFOODS INC|Carp, ON","ITALIAN CENTRE SHOP #1 (NORTH)|Edmonton, AB","ITALIAN CENTRE SHOP #2 (SOUTH)|Edmonton, AB","ITALIAN CENTRE SHOP #3 (WEST)|Edmonton, AB","ITALIAN CENTRE SHOP #4 (CALGARY)|Calgary, AB","ITALIAN CENTRE SHOP #5 (SHERWOOD PARK)|Sherwood Park, AB","ITALIAN CENTRE SHOP #6|Calgary, AB","ITALIAN GARDEN RESTAURANT|Brampton, ON","ITALIAN STAR DELI INC|Regina, SK","ITALIAN SUPER MARKET|Calgary, AB","ITA-TRADING INC|Toronto, ON","JOHN BRIMO|","JOIA RISTORANTE|Aurora, ON","JOLLY DRY CURED FOODS INC.|Concord, ON","JULIA'S GARDEN CENTRE|Ballinafad, ON","JUNNIO'S RESTAURANT|Concord, ON","LA FARINA BAKERY (NIAGARA FALLS)|Niagara Falls, ON","LA ROSE BAKERY 2000 INC.|Toronto, ON","LADY YORK FOODS|Toronto, ON","LAGO ITALIAN BAKERY INC.|Richmond Hill, ON","LAMANNA'S BAKERY CAFE FINE FOODS INC.|Scarborough, ON","LAZAR BAKERY|Mississauga, ON","LECCE'S FINEST FOODS|Calgary, AB","LINA'S ITALIAN DISTRIBUTION|Calgary, AB","LOBLAW INC.|Brampton, ON","LOBLAW WAAS|Ajax, ON","LONGO'S SUPPORT CENTRE|Vaughan, ON","LORENZ FOODS|Mississauga, ON","LUC'S EUROPEAN MEATS|Calgary, AB","MACGREGOR'S MEAT & SEAFOOD|Toronto, ON","MACRI CATERING|Woodbridge, ON","MAMMA MARTINO'S PASTA & PIZZERIA|Etobicoke, ON","MAPLE BAKERY INC|Maple, ON","MAPLE TRI SUPERMARKET|Concord, ON","MARCELLO'S PIZZA (ST CLAIR)|Toronto, ON","MARCELLO'S PIZZERIA (VAUGHAN MILLS)|Vaughan, ON","MARCHESE IMPORTING & DISTRIBUTING|Mississauga, ON","MERCATO FINE FOODS|Bolton, ON","METRO ONTARIO INC.|Etobicoke, ON","MG CONSULTING LTD|Maple Ridge, BC","MIMI FOODS CASH & CARRY|Concord, ON","MOLINARO'S CATERING|Mississauga, ON","MOLISANA BAKERY (HWY 7)|Woodbridge, ON","MOLISANA BAKERY (AURORA)|Newmarket, ON","MONASTERY BAKERY|Oakville, ON","MONDO FOODS COMPANY LTD|Winnipeg, MB","MOSTO CALIFORNIA GRAPE LTD|Weston, ON","MR DAIRY AND FOOD DISTRIBUTING|Toronto, ON","MVR CASH & CARRY|Toronto, ON","NATIONS FRESH FOODS (BRAMPTON)|Brampton, ON","NATIONS FRESH FOODS (WOODBRIDGE)|Mississauga, ON","NINO D'AVERSA BAKERY (TORO ROAD)|Toronto, ON","NO FRILLS - ALESSANDRO'S|Burlington, ON","NO FRILLS - CARLO'S (YONGE)|Toronto, ON","NO FRILLS - DINO'S|Vaughan, ON","NO FRILLS - EMILIANO & ANA'S|Toronto, ON","NO FRILLS - JIM'S|Toronto, ON","NO FRILLS - JIM'S (NIAGARA)|Niagara Falls, ON","NO FRILLS - JOHN'S (INNISFIL)|Innisfil, ON","NO FRILLS - LEONETTI'S|Toronto, ON","NO FRILLS - MIKE'S (WOODBRIDGE)|Woodbridge, ON","NO FRILLS - MIKE'S (LANSDOWNE)|Toronto, ON","NO FRILLS - NADIA'S|Scarborough, ON","NO FRILLS - NICK'S (BARRIE)|Barrie, ON","NO FRILLS - REALI'S|Bradford, ON","NO FRILLS - SAM & NANCY|Toronto, ON","NO FRILLS - SAM'S|Tottenham, ON","NO FRILLS - STEVE'S|Etobicoke, ON","NO FRILLS - VANSPALLS|Markham, ON","NO FRILLS - VINCE & FRANCA|Concord, ON","NO FRILLS - VISCONTI'S (NOBLETON)|Nobleton, ON","NO FRILLS - VITO'S|Mississauga, ON","NOSSO TALHO|Toronto, ON","NOTO BROS. WHOLESALE MEATS LTD.|Woodbridge, ON","NOVE RISTORANTE LTD.|Woodbridge, ON","NOVELLO DESSERTS|Markham, ON","OAK RIDGES FOOD MARKET|Thornhill, ON","OAKWOOD PIZZA|Toronto, ON","OCEANS SUPERMARKET (WEST DR)|Brampton, ON","PALMA PASTA|Mississauga, ON","PARAMOUNT EVENT VENUE|Woodbridge, ON","PAVAO MEATS & DELI|Toronto, ON","PINO'S GET FRESH|Sault Ste Marie, ON","PISA FOODS AND DISTRIBUTING LTD|Mississauga, ON","PIZZA BANFI LTD.|Toronto, ON","PORTAGE BAKERY INC.|Niagara Falls, ON","POSTA ITALBAR CUCINA|Mississauga, ON","PREP CULINARY INC|Mississauga, ON","PRINGLE CREEK MARKET|Whitby, ON","PRONTO WHOLESALE|Tecumseh, ON","QUEEN'S PASTA|Etobicoke, ON","R BAKERY|Toronto, ON","REA FOODS INC.|Woodbridge, ON","REXDALE FOODS|Woodbridge, ON","RUI GOMES MEATS & FOOD MARKET|Toronto, ON","RUSTIC ITALIAN BAKERY|Toronto, ON","RUSTO FINE FOODS LTD|Mississauga, ON","S.V. LA COSTA|Woodbridge, ON","SABRINA WHOLESALE FOODS|Concord, ON","SAN ANTONIO SEAFOOD MARKET|Woodbridge, ON","SAN FRANCISCO CAFE (STEELES)|Woodbridge, ON","SAN REMO BAKERY|Etobicoke, ON","SANAGAN'S MEAT LOCKER LTD.|Toronto, ON","SEACORE SEAFOOD DEPOT|Woodbridge, ON","SETTE CUCINA INC|Toronto, ON","SIDERNO QUALITY MEATS|Maple, ON","SILANI SWEET CHEESE LTD.|Woodbridge, ON","SOBEYS (ANGUS)|Angus, ON","SOBEYS (BRADFORD)|Bradford, ON","SOBEYS (MILTON)|Milton, ON","SOBEYS (ACTON)|Acton, ON","SOBEYS (FLAMBOROUGH)|Waterdown, ON","SOBEYS (BARRIE)|Barrie, ON","SOBEYS (ORANGEVILLE)|Orangeville, ON","SOBEYS (MAYFIELD)|Brampton, ON","SOO TRIO FOODS INC|Sault Ste Marie, ON","SPEZIALE FINE FOODS LIMITED|Cookstown, ON","SPOLUMBO'S FINE FOODS & DELI|Calgary, AB","ST. PHILLIPS BAKERY (NOBLETON)|Nobleton, ON","ST. PHILLIPS BAKERY (MAPLE)|Maple, ON","ST. PHILLIPS BAKERY (WOODBRIDGE)|Woodbridge, ON","SUPERIOR MEAT AND BAKERY LTD.|Barrie, ON","SYSCO TORONTO|Mississauga, ON","TARA FOODS INC.|Toronto, ON","TAVORA FOODS (ST CLAIR)|Toronto, ON","TAVORA FOODS (DUNDAS)|Mississauga, ON","TEMP TRANSPORT INC|Mississauga, ON","THE APPLE MARKET|Mississauga, ON","THE BUTCHER SHOPPE|Etobicoke, ON","THE CHEFS WAREHOUSE|Mississauga, ON","THE ITALIAN BAKERY INC.|Barrie, ON","THE JEWEL EVENT CENTRE|Woodbridge, ON","THE MEAT MOB|Maple, ON","TJ MEATS|Mississauga, ON","TOTERA FINE FOODS|Maple, ON","TRADING POST QUALITY FOODS LIMITED|Port Perry, ON","TRE MARI BAKERY|Toronto, ON","TRE ROSE BAKERY LTD.|Etobicoke, ON","TRIPLE A CHEESE|Mississauga, ON","TRUSCOTT BAKERY|Mississauga, ON","UNIVERSAL EVENT SPACE|Woodbridge, ON","VENERICA MEATS INC|Toronto, ON","VENU EVENT SPACE|Vaughan, ON","VERSACOLD LOGISTICS SERVICES|Vaughan, ON","VICI 11 BAKERY & CAFE LTD|Woodbridge, ON","VILLA LEONARDO GAMBIN|Woodbridge, ON","VINCE'S CURED MEATS|Niagara Falls, ON","VINCE'S MARKET (NEWMARKET)|Newmarket, ON","VINCE'S MARKET (SHARON)|Sharon, ON","VINCE'S MARKET (UXBRIDGE)|Uxbridge, ON","VINCE'S MARKET (TOTTENHAM)|Tottenham, ON","WAGENER'S MEAT PRODUCTS|Toronto, ON","WESTPORT MEATS|Mississauga, ON","WORLD MEATS INC|Mississauga, ON","YUMMY MARKET (DUFFERIN)|Toronto, ON","YUMMY MARKET (MAJOR MACKENZIE)|Maple, ON","ZADI FOODS LIMITED|North York, ON","ZAFFERANO RISTORANTE|Woodbridge, ON"
 ].map(s=>{const p=s.split('|');return{name:p[0],city:p[1]||''};});
 
 const SHIP_TO={"LOBLAW INC.":["AJAX - 500 Bayly Street, Ajax, ON","BOUCHERVILLE - 180 Chemin Du Tremblay, Boucherville, QC","CAMBRIDGE - 1105 Fountain Street North, Cambridge, ON","FORTINOS#00039 - 55 Mountainash Rd, Brampton, ON","FORTINOS#00046 - 21 Upper Centennial Pky S, Stoney Creek, ON","FORTINOS#00055 - 8585 Highway 27, Vaughan, ON","FORTINOS#00065 - 1550 Upper James St, Hamilton, ON","FORTINOS#00067 - 1579 Main St W, Hamilton, ON","FORTINOS#00078 - 1059 Plains Rd E, Burlington, ON","FORTINOS#00086 - 54 Wilson St W, Ancaster, ON","FORTINOS#00096 - 3940 Highway 7, Vaughan, ON","FORTINOS#00199 - 493 Dundas St W, Oakville, ON","FORTINOS#00300 - 75 Centennial Pkwy N, Hamilton, ON","FORTINOS#00526 - 2025 Guelph Line, Burlington, ON","FORTINOS#01434 - 115 Hamilton St N, Waterdown, ON","FORTINOS#01436 - 700 Lawrence Ave W, North York, ON","FORTINOS#01495 - 2515 Appleby Line, Burlington, ON","FORTINOS#02265 - 50 Dundurn St S, Hamilton, ON","FORTINOS#02268 - 5111 New St, Burlington, ON","FORTINOS#04014 - 65 Mall Rd, Hamilton, ON","FORTINOS#05547 - 2911 Major Mackenzie Dr, Vaughan, ON","FORTINOS#05548 - 60 Quarry Edge Dr, Brampton, ON","FORTINOS#07136 - 173 Lakeshore Rd W, Oakville, ON","FORTINOS#07346 - 102 Highway #8, Stoney Creek, ON","FORTINOS#07513 - 487 Queen St N, Bolton, ON","FORTINOS#07529 - 35 Worthington Ave, Brampton, ON","FORTINOS#07920 - 330 Queens Plate Dr, Etobicoke, ON","JIM'S NF#3771 - 10909 Yonge St, Richmond Hill, ON","LOBLAW#01424 - 500 Lakeshore Blvd W, Toronto, ON","LSL#1000 - 585 Queen St W, Toronto, ON","LSL#1001 PICKERING - 1792 Liverpool Road, Pickering, ON","LSL#1007 MAPLE LEAF GARDENS - 60 Carlton Street, Toronto, ON","LSL#1011 GLEN ERIN - 5010 Glen Erin Drive, Mississauga, ON","LSL#1021 VICTORIA PARK - 50 Musgrave Street, Toronto, ON","LSL#1027 FANSHAWE - 1740 Richmond Street North, London, ON","LSL#1029 DUPONT & CHRISTIE - 650 Dupont Street, Toronto, ON","LSL#1212 FOREST HILL - 396 St.Clair Avenue, Toronto, ON","MONCTON - 775 Frenette, Moncton, NB","PJ's NF#09584 - 899 College St W, Toronto, ON","RCSS#1504 Thunder Bay - 971 Carrick St, Thunder Bay, ON","SHARON - 18574 Woodbine Ave, Sharon, ON","Steve's NF#07227 - 460 Renforth Dr, Etobicoke, ON","SUPERSTORE#1009 Ottawa - 190 Richmond Rd, Ottawa, ON","SUPERSTORE#1012 Ajax - 30 Kingston Rd W, Ajax, ON","SUPERSTORE#1017 Brockville - 1972 Parkedale Ave, Brockville, ON","SUPERSTORE#1018 Newmarket - 18120 Yonge St, Newmarket, ON","SUPERSTORE#1024 Oakville - 201 Oak Park Blvd, Oakville, ON","SUPERSTORE#1030 Aurora - 15900 Bayview Ave, Aurora, ON","SUPERSTORE#1033 Dufferin - 51 Gerry Fitzgerald Dr, Toronto, ON","SUPERSTORE#1043 Oshawa - 1385 Harmony Rd North, Oshawa, ON","SUPERSTORE#1058 Whitby - 200 Taunton Rd W, Whitby, ON","SUPERSTORE#1071 Ottawa - 4270 Innes Rd, Ottawa, ON","SUPERSTORE#1077 Don Mills - 825 Don Mills Rd, Toronto, ON","SUPERSTORE#1080 Argentia - 3050 Argentia Rd, Mississauga, ON","SUPERSTORE#1091 London - 825 Oxford St E, London, ON","SUPERSTORE#2800 Weston - 2549 Weston Rd, Toronto, ON","SUPERSTORE#2801 Brampton - 85 Steeles Ave W, Brampton, ON","SUPERSTORE#2803 Sudbury - 1485 Lasalle Blvd, Sudbury, ON","SUPERSTORE#2806 Grimsby - 361 South Service Rd, Grimsby, ON","SUPERSTORE#2809 Scarborough - 1755 Brimley Rd, Scarborough, ON","SUPERSTORE#2810 Milton - 820 Main St E, Milton, ON","SUPERSTORE#2811 Georgetown - 171 Guelph St, Georgetown, ON","SUPERSTORE#2812 London - 1205 Oxford St, London, ON","SUPERSTORE#2813 Ottawa - 760 Eagleson Rd, Ottawa, ON","SUPERSTORE#2818 Simcoe - 125 Queensway E, Simcoe, ON","SUPERSTORE#2822 Kitchener - 875 Highland Rd W, Kitchener, ON","SUPERSTORE#2823 Strathroy - 626 Victoria St, Strathroy, ON","SUPERSTORE#2826 Sarnia - 600 Murphy Rd, Sarnia, ON","SUPERSTORE#2827 Windsor - 2430 Dougall Ave, Windsor, ON","SUPERSTORE#2831 Peterborough - 769 Borden Ave, Peterborough, ON","SUPERSTORE#2841 Mavis - 3045 Mavis Rd, Mississauga, ON","SUPERSTORE#2842 Oshawa - 481 Gibb St, Oshawa, ON","SUPERSTORE#512 Wasaga Beach - 25-45th Street South, Wasaga Beach, ON","SUPERSTORE#551 St.Thomas - 1063 Talbot St, St.Thomas, ON","SUPERSTORE#562 Chatham - 791 St Clair St N, Chatham, ON","SUPERSTORE#566 Leamington - 201 Talbot St E, Leamington, ON","SUPERSTORE#567 Windsor - 4371 Walker Rd, Windsor, ON","SUPERSTORE#569 Midland - 9292 County Rd, Midland, ON","SUPERSTORE#577 St.Catharines - 411 Louth St, St.Catharines, ON","VISCONTI'S NF#7498 - 13255 Hwy 27, Nobleton, ON"],"LONGO'S SUPPORT CENTRE":["GARDEN FOODS - 501 Queen St S, Bolton, ON","LONGO'S COLOSSUS - 67 Colossus Dr, Woodbridge, ON","LONGO'S ERIN MILLS - 2501 Erin Centre Blvd, Mississauga, ON","LONGO'S HIGHWAY 7 - 8501 Hwy 7, Woodbridge, ON","LONGO'S MAPLE PLACE - 3650 Major Mackenzie Dr, Maple, ON","LONGO'S MARKHAM - 3765 HWY 7 E, Markham, ON","LONGO'S OAKVILLE - 3455 Fairview St, Burlington, ON","LONGO'S RAVINE - 9625 Yonge St, Richmond Hill, ON","LONGO'S SUNRIDGE - 20 Sunridge Blvd, Brampton, ON"],"METRO ONTARIO INC.":["FOOD BASICS#616 - 63 Main St W, Grimsby, ON","FOOD BASICS#617 - 3355 Hurontario St, Mississauga, ON","FOOD BASICS#618 - 2525 Old Bronte Rd, Oakville, ON","FOOD BASICS#619 - 4040 Finch Ave E, Scarborough, ON","FOOD BASICS#620 - 1510 Dundas St E, Mississauga, ON","FOOD BASICS#621 - 1515 Regent St, Sudbury, ON","FOOD BASICS#623 - 1033 Barton St E, Hamilton, ON","FOOD BASICS#624 - 1015 Upper Gage Ave, Hamilton, ON","FOOD BASICS#625 - 2425 Hurontario St, Mississauga, ON","FOOD BASICS#626 - 7115 Goreway Dr, Mississauga, ON","FOOD BASICS#627 - 495 Silver Creek Blvd, Mississauga, ON","FOOD BASICS#628 - 2453 Dougall Ave, Windsor, ON","FOOD BASICS#629 - 525 Talbot St, St.Thomas, ON","FOOD BASICS#635 - 2285 St Clair Ave W, Toronto, ON","FOOD BASICS#636 - 2160 Eglinton Ave W, Toronto, ON","FOOD BASICS#638 - 3585 Kingston Rd, Scarborough, ON","FOOD BASICS#640 - 4720 Sheppard Ave E, Scarborough, ON","FOOD BASICS#644 - 2625 Weston Rd, Toronto, ON","FOOD BASICS#646 - 3600 Ellesmere Rd, Scarborough, ON","METRO#309 - 5559 Dundas St W, Etobicoke, ON","METRO#310 - 700 Lawrence Ave W, Toronto, ON","FOOD & DRUG BASICS#860 - 880 Goyeau St, Windsor, ON"],"HIGHLAND FARMS INC":["HIGHLAND FARMS MISSISSAUGA - 50 Matheson Blvd E, Mississauga, ON","HIGHLAND FARMS SCARBOROUGH - 850 Ellesmere Rd, Scarborough, ON","HIGHLAND FARMS VAUGHAN - 9940 Dufferin St, Vaughan, ON"],"ALL SPECIAL WHOLESALE":["61A Commercial Ave, Ajax, ON"],"CAFE MIA ITALIAN BAKERY":["84 Oakdale Rd, Toronto, ON"],"CALABRIA BELLA FINE FOOD IMPORTERS":["Pasticeria Italiana - 200 Preston St, Ottawa, ON"],"CALDENSE BAKERY":["101-2588 Finch Ave W, Toronto, ON"],"CUCINETTA":["6262 Hwy 7, Woodbridge, ON"],"DE LUCA SPECIALTY FOODS":["66 South Landing Dr, Oak Bluff, MB","195 Mc Phillips St, Winnipeg, MB"],"FRIDAY HARBOUR GENERAL STORE":["243 Sunseeker Ave, Innisfil, ON"],"GLOBAL CHEESE SHOPPE (NORSEMAN)":["76 Kensington Ave, Toronto, ON"],"ICE CREAM PATIO":["7611 Pine Valley Dr Unit 34, Woodbridge, ON"],"JOIA RISTORANTE":["497 Timothy St, Newmarket, ON"],"JULIA'S GARDEN CENTRE":["14177 Trafalgar Rd N, Georgetown, ON"],"MACGREGOR'S MEAT & SEAFOOD":["260 Garyray Dr, North York, ON"],"NATIONS FRESH FOODS (WOODBRIDGE)":["7600 Weston Rd, Woodbridge, ON"],"OAK RIDGES FOOD MARKET":["13144 Yonge St, Richmond Hill, ON"],"PAVAO MEATS & DELI":["280 Deerhide Cr, Toronto, ON","1435 Dundas St, Toronto, ON"],"SILANI SWEET CHEESE LTD.":["4205 2nd Line Bradford, Schomberg, ON","14-661 Chrislea Rd, Woodbridge, ON"],"TAVORA FOODS (ST CLAIR)":["450 Alliance Ave, Toronto, ON"],"VINCE'S MARKET (NEWMARKET)":["55 Queen St S, Tottenham, ON"],"VINCE'S MARKET (SHARON)":["55 Queen St South, Tottenham, ON"],"YUMMY MARKET (MAJOR MACKENZIE)":["1390 Major Mackenzie Dr W, Maple, ON"]};
 
-const PRODUCTS=[
-{id:226,code:"226",name:"Genova Mild Whole",cat:"Genova"},{id:2265,code:"2265",name:"Genova Mild 1/2",cat:"Genova"},{id:228,code:"228",name:"Genova Hot Whole",cat:"Genova"},{id:2285,code:"2285",name:"Genova Hot 1/2",cat:"Genova"},
-{id:224,code:"224",name:"Sopp Mild Small x1",cat:"Soppressata"},{id:2246,code:"2246",name:"Sopp Mild Small x6",cat:"Soppressata"},{id:225,code:"225",name:"Calabrese Small x1",cat:"Soppressata"},{id:2256,code:"2256",name:"Calabrese Small x6",cat:"Soppressata"},{id:235,code:"235",name:"Sopp Mild Big Whole",cat:"Soppressata"},{id:2355,code:"2355",name:"Sopp Mild Big 1/2",cat:"Soppressata"},{id:236,code:"236",name:"Calabrese Big Whole",cat:"Soppressata"},{id:2365,code:"2365",name:"Calabrese Big 1/2",cat:"Soppressata"},
-{id:2300,code:"2300",name:"Casa Mild Whole",cat:"Casa"},{id:2305,code:"2305",name:"Casa Mild 1/2",cat:"Casa"},{id:2310,code:"2310",name:"Casa Hot Whole",cat:"Casa"},{id:2315,code:"2315",name:"Casa Hot 1/2",cat:"Casa"},
-{id:233,code:"233",name:"Cacc Mild VP x2",cat:"Cacciatore"},{id:2330,code:"2330",name:"Cacc Mild VP x10",cat:"Cacciatore"},{id:2335,code:"2335",name:"Cacc Mild Long VP x2",cat:"Cacciatore"},{id:234,code:"234",name:"Cacc Hot VP x2",cat:"Cacciatore"},{id:2340,code:"2340",name:"Cacc Hot VP x10",cat:"Cacciatore"},{id:2345,code:"2345",name:"Cacc Hot Long VP x2",cat:"Cacciatore"},{id:2405,code:"2405",name:"Cacc Mild Fen Long x2",cat:"Cacciatore"},{id:2415,code:"2415",name:"Cacc Hot Fen Long x2",cat:"Cacciatore"},{id:2334,code:"2334",name:"Cacc Mild VP x4",cat:"Cacciatore"},{id:2344,code:"2344",name:"Cacc Hot VP x4",cat:"Cacciatore"},{id:8223,code:"8223",name:"Cacc Mild Natural VP x3",cat:"Cacciatore"},{id:8243,code:"8243",name:"Cacc Hot Natural VP x3",cat:"Cacciatore"},
-{id:660,code:"660",name:"Prosc Mild Whole",cat:"Prosciutto"},{id:6605,code:"6605",name:"Prosc Mild 1/2",cat:"Prosciutto"},{id:661,code:"661",name:"Prosc Hot Whole",cat:"Prosciutto"},{id:6615,code:"6615",name:"Prosc Hot 1/2",cat:"Prosciutto"},{id:898,code:"898",name:"Prosc Whole Import",cat:"Prosciutto"},
-{id:666,code:"666",name:"Cap Dry Mild Whole",cat:"Capicola"},{id:6665,code:"6665",name:"Cap Dry Mild 1/2",cat:"Capicola"},{id:667,code:"667",name:"Cap Dry Hot Whole",cat:"Capicola"},{id:6675,code:"6675",name:"Cap Dry Hot 1/2",cat:"Capicola"},{id:3304,code:"3304",name:"Cook Cap Mild x4",cat:"Capicola"},{id:330,code:"330",name:"Cook Cap Mild x16",cat:"Capicola"},{id:3324,code:"3324",name:"Cook Cap Hot x4",cat:"Capicola"},{id:332,code:"332",name:"Cook Cap Hot x16",cat:"Capicola"},
-{id:550,code:"550",name:"Pancetta Round Whole",cat:"Pancetta"},{id:555,code:"555",name:"Pancetta Flat",cat:"Pancetta"},{id:556,code:"556",name:"Pancetta Flat Hot",cat:"Pancetta"},
-{id:112,code:"112",name:"Mortadella Baby",cat:"Mortadella"},{id:113,code:"113",name:"Mortadella Media",cat:"Mortadella"},{id:1145,code:"1145",name:"Mortadella Big 1/2",cat:"Mortadella"},{id:1165,code:"1165",name:"Mortadella Big 1/2 Hot",cat:"Mortadella"},
-{id:222,code:"222",name:"Salametti Mild Natural",cat:"Salametti"},{id:223,code:"223",name:"Salametti Hot Natural",cat:"Salametti"},
-{id:440,code:"440",name:"Pepp Sliced (6 kg)",cat:"Pepperoni"},{id:777,code:"777",name:"Mild Sals Loose",cat:"Pepperoni"},{id:778,code:"778",name:"Hot Sals Loose",cat:"Pepperoni"},
-{id:808,code:"808",name:"Liver Cacc VP x4",cat:"Other Meats"},
-{id:7774,code:"7774",name:"Mild VP x4",cat:"Frozen Sausage"},{id:7784,code:"7784",name:"Hot VP x4",cat:"Frozen Sausage"},{id:7804,code:"7804",name:"Mild Fen VP x4",cat:"Frozen Sausage"},{id:7814,code:"7814",name:"Hot Fen x4",cat:"Frozen Sausage"},{id:7824,code:"7824",name:"Rose/Garlic VP x4",cat:"Frozen Sausage"},{id:7825,code:"7825",name:"Honey Garlic VP x4",cat:"Frozen Sausage"},{id:7826,code:"7826",name:"Rapini VP x4",cat:"Frozen Sausage"},{id:7785,code:"7785",name:"Breakfast VP x10",cat:"Frozen Sausage"},{id:7786,code:"7786",name:"Maple Breakfast VP x10",cat:"Frozen Sausage"},{id:820,code:"820",name:"Mild Sausage Kisses",cat:"Frozen Sausage"},{id:822,code:"822",name:"Hot Sausage Kisses",cat:"Frozen Sausage"},{id:810,code:"810",name:"Barese Frozen Coil",cat:"Frozen Sausage"},{id:710,code:"710",name:"Mild Sausage Rolls",cat:"Frozen Sausage"},{id:712,code:"712",name:"Hot Sausage Rolls",cat:"Frozen Sausage"},{id:811,code:"811",name:"Mild Thin VP x7",cat:"Frozen Sausage"},{id:812,code:"812",name:"Hot Thin VP x7",cat:"Frozen Sausage"},{id:8054,code:"8054",name:"Liver VP x4",cat:"Frozen Sausage"},{id:7770,code:"7770",name:'Mild Frozen 8"',cat:"Frozen Sausage"},{id:840,code:"840",name:"Musetti x8",cat:"Frozen Sausage"}
-];
+const PRODUCTS=[{id:226,code:"226",name:"Genova Mild Whole",cat:"Genova"},{id:2265,code:"2265",name:"Genova Mild 1/2",cat:"Genova"},{id:228,code:"228",name:"Genova Hot Whole",cat:"Genova"},{id:2285,code:"2285",name:"Genova Hot 1/2",cat:"Genova"},{id:224,code:"224",name:"Sopp Mild Small x1",cat:"Soppressata"},{id:2246,code:"2246",name:"Sopp Mild Small x6",cat:"Soppressata"},{id:225,code:"225",name:"Calabrese Small x1",cat:"Soppressata"},{id:2256,code:"2256",name:"Calabrese Small x6",cat:"Soppressata"},{id:235,code:"235",name:"Sopp Mild Big Whole",cat:"Soppressata"},{id:2355,code:"2355",name:"Sopp Mild Big 1/2",cat:"Soppressata"},{id:236,code:"236",name:"Calabrese Big Whole",cat:"Soppressata"},{id:2365,code:"2365",name:"Calabrese Big 1/2",cat:"Soppressata"},{id:2300,code:"2300",name:"Casa Mild Whole",cat:"Casa"},{id:2305,code:"2305",name:"Casa Mild 1/2",cat:"Casa"},{id:2310,code:"2310",name:"Casa Hot Whole",cat:"Casa"},{id:2315,code:"2315",name:"Casa Hot 1/2",cat:"Casa"},{id:233,code:"233",name:"Cacc Mild VP x2",cat:"Cacciatore"},{id:2330,code:"2330",name:"Cacc Mild VP x10",cat:"Cacciatore"},{id:2335,code:"2335",name:"Cacc Mild Long VP x2",cat:"Cacciatore"},{id:234,code:"234",name:"Cacc Hot VP x2",cat:"Cacciatore"},{id:2340,code:"2340",name:"Cacc Hot VP x10",cat:"Cacciatore"},{id:2345,code:"2345",name:"Cacc Hot Long VP x2",cat:"Cacciatore"},{id:2405,code:"2405",name:"Cacc Mild Fen Long x2",cat:"Cacciatore"},{id:2415,code:"2415",name:"Cacc Hot Fen Long x2",cat:"Cacciatore"},{id:2334,code:"2334",name:"Cacc Mild VP x4",cat:"Cacciatore"},{id:2344,code:"2344",name:"Cacc Hot VP x4",cat:"Cacciatore"},{id:8223,code:"8223",name:"Cacc Mild Natural VP x3",cat:"Cacciatore"},{id:8243,code:"8243",name:"Cacc Hot Natural VP x3",cat:"Cacciatore"},{id:660,code:"660",name:"Prosc Mild Whole",cat:"Prosciutto"},{id:6605,code:"6605",name:"Prosc Mild 1/2",cat:"Prosciutto"},{id:661,code:"661",name:"Prosc Hot Whole",cat:"Prosciutto"},{id:6615,code:"6615",name:"Prosc Hot 1/2",cat:"Prosciutto"},{id:898,code:"898",name:"Prosc Whole Import",cat:"Prosciutto"},{id:666,code:"666",name:"Cap Dry Mild Whole",cat:"Capicola"},{id:6665,code:"6665",name:"Cap Dry Mild 1/2",cat:"Capicola"},{id:667,code:"667",name:"Cap Dry Hot Whole",cat:"Capicola"},{id:6675,code:"6675",name:"Cap Dry Hot 1/2",cat:"Capicola"},{id:3304,code:"3304",name:"Cook Cap Mild x4",cat:"Capicola"},{id:330,code:"330",name:"Cook Cap Mild x16",cat:"Capicola"},{id:3324,code:"3324",name:"Cook Cap Hot x4",cat:"Capicola"},{id:332,code:"332",name:"Cook Cap Hot x16",cat:"Capicola"},{id:550,code:"550",name:"Pancetta Round Whole",cat:"Pancetta"},{id:555,code:"555",name:"Pancetta Flat",cat:"Pancetta"},{id:556,code:"556",name:"Pancetta Flat Hot",cat:"Pancetta"},{id:112,code:"112",name:"Mortadella Baby",cat:"Mortadella"},{id:113,code:"113",name:"Mortadella Media",cat:"Mortadella"},{id:1145,code:"1145",name:"Mortadella Big 1/2",cat:"Mortadella"},{id:1165,code:"1165",name:"Mortadella Big 1/2 Hot",cat:"Mortadella"},{id:222,code:"222",name:"Salametti Mild Natural",cat:"Salametti"},{id:223,code:"223",name:"Salametti Hot Natural",cat:"Salametti"},{id:440,code:"440",name:"Pepp Sliced (6 kg)",cat:"Pepperoni"},{id:777,code:"777",name:"Mild Sals Loose",cat:"Pepperoni"},{id:778,code:"778",name:"Hot Sals Loose",cat:"Pepperoni"},{id:808,code:"808",name:"Liver Cacc VP x4",cat:"Other Meats"},{id:7774,code:"7774",name:"Mild VP x4",cat:"Frozen Sausage"},{id:7784,code:"7784",name:"Hot VP x4",cat:"Frozen Sausage"},{id:7804,code:"7804",name:"Mild Fen VP x4",cat:"Frozen Sausage"},{id:7814,code:"7814",name:"Hot Fen x4",cat:"Frozen Sausage"},{id:7824,code:"7824",name:"Rose/Garlic VP x4",cat:"Frozen Sausage"},{id:7825,code:"7825",name:"Honey Garlic VP x4",cat:"Frozen Sausage"},{id:7826,code:"7826",name:"Rapini VP x4",cat:"Frozen Sausage"},{id:7785,code:"7785",name:"Breakfast VP x10",cat:"Frozen Sausage"},{id:7786,code:"7786",name:"Maple Breakfast VP x10",cat:"Frozen Sausage"},{id:820,code:"820",name:"Mild Sausage Kisses",cat:"Frozen Sausage"},{id:822,code:"822",name:"Hot Sausage Kisses",cat:"Frozen Sausage"},{id:810,code:"810",name:"Barese Frozen Coil",cat:"Frozen Sausage"},{id:710,code:"710",name:"Mild Sausage Rolls",cat:"Frozen Sausage"},{id:712,code:"712",name:"Hot Sausage Rolls",cat:"Frozen Sausage"},{id:811,code:"811",name:"Mild Thin VP x7",cat:"Frozen Sausage"},{id:812,code:"812",name:"Hot Thin VP x7",cat:"Frozen Sausage"},{id:8054,code:"8054",name:"Liver VP x4",cat:"Frozen Sausage"},{id:7770,code:"7770",name:'Mild Frozen 8"',cat:"Frozen Sausage"},{id:840,code:"840",name:"Musetti x8",cat:"Frozen Sausage"}];
 
 const CATS=["All",...new Set(PRODUCTS.map(p=>p.cat))];
 let activeCat="All",srchFilter="",orderItems=[],customId=9000,selCust=null,selShipTo=null;
 
-// ── CUSTOMER ──────────────────────────────────────────
 function getShipTos(name){
-  if(SHIP_TO[name]) return SHIP_TO[name];
+  if(SHIP_TO[name])return SHIP_TO[name];
   for(const k of Object.keys(SHIP_TO)){
-    if(name.toUpperCase().includes(k.toUpperCase().replace(/\(.*\)/,'').trim()) ||
-       k.toUpperCase().includes(name.toUpperCase().replace(/\(.*\)/,'').trim()))
-      return SHIP_TO[k];
+    if(name.toUpperCase().includes(k.toUpperCase().replace(/\(.*\)/,'').trim())||k.toUpperCase().includes(name.toUpperCase().replace(/\(.*\)/,'').trim()))return SHIP_TO[k];
   }
   return null;
 }
-
 function renderCust(){
-  const ui=document.getElementById('custUI'), st=document.getElementById('stUI');
+  const ui=document.getElementById('custUI'),st=document.getElementById('stUI');
   if(selCust){
     ui.innerHTML='<div class="pill"><div><div class="pn">'+selCust.name+'</div>'+(selCust.city?'<div class="ps">'+selCust.city+'</div>':'')+'</div><button class="px" onclick="clearCust()">×</button></div>';
     const addrs=getShipTos(selCust.name);
-    if(addrs&&addrs.length){
-      st.innerHTML='<div style="margin-top:14px"><label>Ship-to address</label><div class="stl">'+
-        addrs.map((a,i)=>'<button class="stb'+(selShipTo===a?' on':'')+'" onclick="pickShipTo('+i+')">'+a+'</button>').join('')+
-      '</div></div>';
-    } else { st.innerHTML=''; selShipTo=null; }
-  } else {
+    if(addrs&&addrs.length){st.innerHTML='<div style="margin-top:14px"><label>Ship-to address</label><div class="stl">'+addrs.map((a,i)=>'<button class="stb'+(selShipTo===a?' on':'')+'" onclick="pickShipTo('+i+')">'+a+'</button>').join('')+'</div></div>';}
+    else{st.innerHTML='';selShipTo=null;}
+  }else{
     ui.innerHTML='<div><label>Search customer</label><div class="si"><span class="sic">🔍</span><input type="text" id="csrch" placeholder="Type to search…" oninput="custFilter(this.value)" autocomplete="off"/></div><div id="clist" style="margin-top:8px;max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--rs);"></div></div>';
-    st.innerHTML=''; selShipTo=null;
+    st.innerHTML='';selShipTo=null;
     renderCustList('');
   }
 }
-
 function renderCustList(q){
   const el=document.getElementById('clist');
-  if(!el) return;
-  const filtered=q?CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())):CUSTOMERS;
-  if(!filtered.length){el.innerHTML='<div style="padding:12px;color:var(--text3);font-size:14px;">No results</div>';return;}
-  el.innerHTML=filtered.slice(0,20).map(c=>{
-    const i=CUSTOMERS.indexOf(c);
-    return '<div onclick="pickCust('+i+')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;"><div style="font-size:15px;font-weight:500;">'+c.name+'</div>'+(c.city?'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+c.city+'</div>':'')+'</div>';
-  }).join('')+(filtered.length>20?'<div style="padding:10px 14px;font-size:12px;color:var(--text3);">+ '+(filtered.length-20)+' more — keep typing to narrow down</div>':'');
+  if(!el)return;
+  const f=q?CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())):CUSTOMERS;
+  if(!f.length){el.innerHTML='<div style="padding:12px;color:var(--text3);font-size:14px;">No results</div>';return;}
+  el.innerHTML=f.slice(0,20).map(c=>{const i=CUSTOMERS.indexOf(c);return'<div onclick="pickCust('+i+')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;"><div style="font-size:15px;font-weight:500;">'+c.name+'</div>'+(c.city?'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+c.city+'</div>':'')+'</div>';}).join('')+(f.length>20?'<div style="padding:10px 14px;font-size:12px;color:var(--text3);">+'+(f.length-20)+' more — keep typing to narrow down</div>':'');
 }
-
 function custFilter(v){renderCustList(v);}
 function pickCust(i){selCust=CUSTOMERS[i];selShipTo=null;renderCust();}
 function clearCust(){selCust=null;selShipTo=null;renderCust();}
 function pickShipTo(i){const a=getShipTos(selCust.name);selShipTo=a[i];renderCust();}
-
-// ── PRODUCTS ──────────────────────────────────────────
-function renderCats(){
-  document.getElementById('cats').innerHTML=CATS.map(c=>'<button class="catb'+(c===activeCat?' on':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>').join('');
-}
+function renderCats(){document.getElementById('cats').innerHTML=CATS.map(c=>'<button class="catb'+(c===activeCat?' on':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>').join('');}
 function setCat(c){activeCat=c;document.getElementById('srch').value='';srchFilter='';renderCats();renderProds();}
 function doFilter(){srchFilter=document.getElementById('srch').value.toLowerCase();if(srchFilter)activeCat="All";renderCats();renderProds();}
 function renderProds(){
@@ -222,14 +182,9 @@ function renderOrder(){
   if(!orderItems.length){c.innerHTML='<div class="es">No items selected yet.</div>';return;}
   c.innerHTML='<div class="olist">'+orderItems.map(i=>'<div class="orow"><div class="oi"><div class="on2">'+i.name+'</div><div class="oc">Code: '+i.code+'</div></div><div class="qw"><button class="qb" onclick="chQty('+i.id+',-1)">−</button><div class="qn">'+i.qty+'</div><button class="qb" onclick="chQty('+i.id+',1)">+</button></div><button class="db" onclick="delItem('+i.id+')">🗑</button></div>').join('')+'</div>';
 }
-
-// ── SUBMIT ────────────────────────────────────────────
 function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast',3200);}
-
 async function submitOrder(){
-  const svc=document.getElementById('ejSvc').value.trim(),
-        tpl=document.getElementById('ejTpl').value.trim(),
-        key=document.getElementById('ejKey').value.trim();
+  const svc=document.getElementById('ejSvc').value.trim(),tpl=document.getElementById('ejTpl').value.trim(),key=document.getElementById('ejKey').value.trim();
   if(!svc||!tpl||!key){showToast('Fill in EmailJS credentials','error');return;}
   if(!selCust){showToast('Select a customer','error');return;}
   if(!orderItems.length){showToast('Add at least one item','error');return;}
@@ -242,18 +197,222 @@ async function submitOrder(){
   try{
     emailjs.init({publicKey:key});
     await emailjs.send(svc,tpl,{customer_name:selCust.name,customer_city:selCust.city||'',ship_to:selShipTo||'Same as billing',order_items:lines,order_date:date,item_count:orderItems.length,special_notes:notes||'None'});
-    showToast('Order sent successfully!','success');
-    orderItems=[];selCust=null;selShipTo=null;
-    document.getElementById('notes').value='';
+    showToast('Order sent!','success');
+    orderItems=[];selCust=null;selShipTo=null;document.getElementById('notes').value='';
     renderCust();renderProds();renderOrder();updateBdg();
   }catch(err){showToast('Error: '+(err.text||err.message||'Check credentials'),'error');}
-  btn.disabled=false;btn.textContent='Send Order by Email';
+  btn.disabled=false;btn.textContent='📧 Send Order by Email';
 }
-
-// ── INIT ──────────────────────────────────────────────
-renderCust();
-renderCats();
-renderProds();
+renderCust();renderCats();renderProds();
 </script>
 </body>
 </html>
+
+To save it:
+
+Open Notepad on your Windows computer
+Paste everything above into it
+Click File → Save As
+Change Save as type to All Files
+Name it exactly index.html
+Click Save
+
+Then upload that file to GitHub as before. Let me know how it goes!You said: okay that works.okay that works. now how do i get the email to come to me when salesperson clicks send order by emailJun 2Claude responded: You still need to set up EmailJS — it's free and takes about 5 minutes.You still need to set up EmailJS — it's free and takes about 5 minutes. Here's the step by step:
+Step 1 — Create a free EmailJS account
+Go to emailjs.com and sign up for free.
+
+Step 2 — Connect your email
+
+Once logged in, click Email Services on the left
+Click Add New Service
+Choose Gmail (or Outlook, or whatever you use)
+Click Connect Account and sign in with your email
+Click Create Service
+Copy the Service ID — you'll need it later
+
+
+Step 3 — Create an email template
+
+Click Email Templates on the left
+Click Create New Template
+Set it up like this:
+
+To email: your email address (where you want to receive orders)
+Subject:
+New Order - {{customer_name}}
+Body:
+New order received!
+
+Date: {{order_date}}
+Customer: {{customer_name}} — {{customer_city}}
+Ship To: {{ship_to}}
+
+Items Ordered:
+{{order_items}}
+
+Special Notes: {{special_notes}}
+
+Click Save
+Copy the Template ID
+
+
+Step 4 — Get your Public Key
+
+Click your Account name at the top left
+Click API Keys
+Copy the Public Key
+
+
+Step 5 — Enter them in the app
+Open your app link, and at the top paste in:
+
+Service ID
+Template ID
+Public Key
+
+That's it — the next time a salesperson hits Send, the order will arrive in your inbox. Let me know if you get stuck on any step!You said: wheres the appwheres the appJun 2Claude responded: Your app is live at:Your app is live at:
+https://marinifoods.github.io/marini-orders
+That's the GitHub Pages link from when you set it up earlier. Try opening that in your browser — it should show the full order form.
+If that doesn't work, go to your GitHub repository → Settings → Pages and it will show you the exact link there.You said: i received the email but it doesnt show the orderi received the email but it doesnt show the orderJun 2Claude responded: The template in EmailJS needs to have the right variable names.The template in EmailJS needs to have the right variable names. Let me walk you through fixing it:
+
+Go to emailjs.com and log in
+Click Email Templates on the left
+Click on your template to edit it
+Replace the body with exactly this:
+
+Subject:
+New Order - {{customer_name}}
+Body:
+New Order Received
+
+Date: {{order_date}}
+Customer: {{customer_name}}
+City: {{customer_city}}
+Ship To: {{ship_to}}
+
+ITEMS ORDERED:
+{{order_items}}
+
+Total Items: {{item_count}}
+
+Special Notes: {{special_notes}}
+
+Click Save
+
+The key one is {{order_items}} — if that variable wasn't in your template, the order details wouldn't show up. Make sure it's spelled exactly like that with the double curly braces on both sides.
+Then have someone test it again and the full order should come through. Let me know what you see!You said: it doesnt let me put anything in the bodyit doesnt let me put anything in the bodyJun 2Claude responded: That's because EmailJS uses a visual editor by default that can block direct typing.That's because EmailJS uses a visual editor by default that can block direct typing. Here's how to switch to the text editor:
+
+In your template, look for a button that says Code Editor or </> at the top right of the body section
+Click it to switch from the visual editor to plain text mode
+Then paste the body text in
+
+
+If you can't find that button:
+
+Look at the top of the body box for any toolbar
+Click the last icon on the right of the toolbar — it usually looks like </> or HTML
+That switches it to plain text where you can type freely
+
+
+If it's still blocked, try this:
+
+Click inside the body area
+Press Ctrl + A to select all
+Press Delete to clear it
+Then start typing
+
+Let me know what you see on screen and I can guide you more precisely — sometimes EmailJS updates their interface and the buttons move around.You said: none of that is therenone of that is thereJun 2Claude responded: Let me look up the current EmailJS interface so I can give you accurate instructions.Let me look up the current EmailJS interface so I can give you accurate instructions.Searched the webSearched the webGot it. The current EmailJS interface has a specific flow. Here's exactly what to do:
+
+Go to Email Templates and click on your template
+Click the "Edit Content" button
+A content editor opens — at the top right of that editor look for "Code Editor" and click it
+Now you can paste your template body freely
+
+Paste this in the body:
+New Order Received
+
+Date: {{order_date}}
+Customer: {{customer_name}} — {{customer_city}}
+Ship To: {{ship_to}}
+
+ITEMS ORDERED:
+{{order_items}}
+
+Total Items: {{item_count}}
+
+Special Notes: {{special_notes}}
+
+Click Save when done
+
+The key step is clicking Edit Content first, then Code Editor — that unlocks free typing. Let me know if you see those buttons!You said: no.no. doesnt allow me to do anythingJun 2Claude responded: Let me try a different approach.Let me try a different approach. Instead of typing in the body, let's delete your current template and start fresh with a simple one.
+Delete the old template:
+
+Go to Email Templates
+Click on your template
+Look for a Delete button and delete it
+
+Create a brand new template:
+
+Click Create New Template
+EmailJS will load a default template that already has some text in the body
+Don't touch the body at all yet
+Just update these fields:
+
+To Email — type your email address
+Subject — type: New Order - {{customer_name}}
+
+
+Click Save
+
+Then test it from the app — does the email arrive now with at least some content?
+If yes, reply and tell me exactly what you see on screen when you open the template editor — describe the buttons and layout — and I'll guide you from there to get the order details showing properly.
+If EmailJS keeps being difficult, I can rewrite the app to use a completely different method to send emails that's even simpler to set up. Just say the word.You said: doesnt work.doesnt work. use different method to send emailsJun 2Claude responded: Let me rewrite the app to use Formspree instead — it's much simpler.Let me rewrite the app to use Formspree instead — it's much simpler. No templates to set up, no configuration. You just give it your email address and it sends the order straight to you.Build app with Formspree instead of EmailJSBuild app with Formspree instead of EmailJSGood news — this version is much simpler to set up. Here's all you need to do:
+Set up Formspree (2 minutes):
+
+Go to formspree.io and sign up free
+Click New Form
+Name it "Marini Orders" and enter your email address
+Click Create Form
+You'll see a URL like formspree.io/f/xpznkwjr — copy just the last part (e.g. xpznkwjr)
+Paste that into the Formspree ID box at the top of the app
+
+That's it — no templates, no variables, no configuration. Every order will land in your inbox automatically formatted with the customer name, ship-to address, all items with codes and quantities, and special notes.
+Now copy the code from the block below and save it as index.html using Notepad, then upload it to GitHub the same way as before.
+The code is too long to paste here in one message — type "paste it" and I'll send it right away.You said: paste it to top of what apppaste it to top of what appJun 2Claude responded: Sorry for the confusion!Sorry for the confusion! You need to replace the entire contents of your GitHub file with the new code. Here's what to do:
+
+Go to github.com and open your marini-orders repository
+Click on index.html
+Click the pencil icon (Edit)
+Press Ctrl + A to select all the existing code
+Press Delete to clear it
+Paste the new code in (I'll paste it right after you're ready)
+Click Commit changes → Commit changes
+
+Are you in the GitHub editor now? Say ready and I'll paste the full new code for you to copy in one go.You said: Step 5 — Enter them in the app Open your app link, and at the top paste in:Step 5 — Enter them in the app Open your app link, and at the top paste in:Service IDTemplate IDPublic Key
+That's it — the next time a salesperson hits Send, the order will arrive in your inbox. Let me know if you get stuck on any step!12:21 PMClaude responded: It looks like you're reading an old message from earlier in our conversation when we were still using EmailJS.It looks like you're reading an old message from earlier in our conversation when we were still using EmailJS. Ignore that — we've moved on from EmailJS.
+The new app uses Formspree instead, which is much simpler. No Service ID, Template ID, or Public Key needed.
+Here's where we are right now:
+
+✅ App is built and working on GitHub
+✅ Customers and products are loaded
+⬜ Next step: Upload the new version of the app that uses Formspree
+
+To do that I need to paste you the new code. Are you ready to:
+
+Go to github.com → your marini-orders repository
+Click index.html
+Click the pencil icon to edit it
+
+Say ready when you're in the editor and I'll paste the full new code for you!You said: email js works now.email js works now. how do make the ID's stay on the link permanantly? everytime i fill out a new one i have to enter all the keys again12:23 PMClaude responded: Easy fix — I'll save the EmailJS credentials to the browser's local storage so they're remembered permanently on that device.Easy fix — I'll save the EmailJS credentials to the browser's local storage so they're remembered permanently on that device. Every time the app opens, it'll auto-fill the keys.Ran 2 commandsRan 2 commandsThe current file on GitHub still uses Formspree. Since EmailJS is now working for you, let me build the final version with EmailJS and permanent credential saving. Here's the updated code — paste this into GitHub replacing everything:
+This is going to be long, so open GitHub, click index.html, click the pencil icon, press Ctrl+A, delete everything, then paste this:Add localStorage credential saving to the existing fileAdd localStorage credential saving to the existing fileDone. Now go to GitHub and replace your index.html with the new code. Open Notepad, paste the code below, save as index.html, then upload to GitHub replacing the existing file.
+Here's the full updated code — press Ctrl+A in the GitHub editor, delete, then paste this:Output full file content for user to copyOutput full file content for user to copyGood — the code is ready. Now here's what to do:
+
+Go to github.com → your marini-orders repository
+Click index.html
+Click the pencil icon to edit
+Press Ctrl+A to select all, then Delete
+Copy everything from the big code block above (starting from <!DOCTYPE html> all the way to </html>)
+Paste it in
+Click Commit changes → Commit changes
+
+Once uploaded, the app will automatically remember the Service ID, Template ID, and Public Key on each device. Your salespeople only need to enter them once — after that they're saved permanently in the phone's browser, even after closing the app.Sonnet 4.6 Low
