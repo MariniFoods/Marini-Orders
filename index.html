@@ -65,10 +65,7 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
 .sub{width:100%;padding:16px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;}
 .sub:disabled{background:var(--border);color:var(--text3);}
 .bdg{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:6px;}
-.cfg{margin-bottom:10px;}
-.cfg:last-child{margin-bottom:0;}
 .hint{font-size:12px;color:var(--text2);margin-top:6px;}
-.hint a{color:var(--green);}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:20px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;}
 .toast.success{background:var(--green);color:#fff;}
 .toast.error{background:var(--red);color:#fff;}
@@ -81,15 +78,11 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
   <div class="hdr-title">Order Form</div>
 </div>
 <div class="wrap">
-<div class="card">
-  <div class="ch"><div class="ci ca">⚙️</div><div class="ct">EmailJS Setup <span style="font-size:12px;font-weight:400;color:var(--text2)">(one-time)</span></div></div>
-  <div class="cb2">
-    <div class="cfg"><label>Service ID</label><input type="text" id="ejSvc" placeholder="service_abc123" autocomplete="off"/></div>
-    <div class="cfg"><label>Template ID</label><input type="text" id="ejTpl" placeholder="template_xyz" autocomplete="off"/></div>
-    <div class="cfg"><label>Public Key</label><input type="text" id="ejKey" placeholder="Your EmailJS public key" autocomplete="off"/></div>
-    <p class="hint">Get these at <a href="https://www.emailjs.com" target="_blank">emailjs.com</a></p>
-  </div>
-</div>
+
+<div id="ejSvc" style="display:none">service_3izw0kh</div>
+<div id="ejTpl" style="display:none">template_9zxca0n</div>
+<div id="ejKey" style="display:none">iz-ECq32MTzKpK5Lo</div>
+
 <div class="card">
   <div class="ch"><div class="ci cb">🏪</div><div class="ct">Customer</div></div>
   <div class="cb2">
@@ -97,6 +90,7 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
     <div id="stUI"></div>
   </div>
 </div>
+
 <div class="card">
   <div class="ch"><div class="ci cg">📦</div><div class="ct">Products <span id="bdg" style="display:none" class="bdg">0</span></div></div>
   <div class="cb2" style="padding-bottom:6px;">
@@ -105,21 +99,26 @@ textarea{resize:none;min-height:80px;line-height:1.5;}
     <div class="pgrid" id="pgrid"></div>
   </div>
 </div>
+
 <div class="card">
   <div class="ch"><div class="ci cp">✏️</div><div class="ct">Add custom item</div></div>
   <div class="cb2"><div class="cr"><input type="text" id="custItem" placeholder="Item name…"/><button class="ab" onclick="addCustom()">+ Add</button></div></div>
 </div>
+
 <div class="card">
   <div class="ch"><div class="ci cg">🧾</div><div class="ct">Order Summary</div></div>
   <div class="cb2" style="padding:0 16px;"><div id="olist"><div class="es">No items selected yet.</div></div></div>
 </div>
+
 <div class="card">
   <div class="ch"><div class="ci ca">📝</div><div class="ct">Special Notes</div></div>
   <div class="cb2"><textarea id="notes" placeholder="e.g. leave at back door, call before delivery…"></textarea></div>
 </div>
+
 <button class="sub" id="subBtn" onclick="submitOrder()">📧 Send Order by Email</button>
 </div>
 <div class="toast" id="toast"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 const CUSTOMERS=[
@@ -158,7 +157,7 @@ function renderCustList(q){
   if(!el)return;
   const f=q?CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())):CUSTOMERS;
   if(!f.length){el.innerHTML='<div style="padding:12px;color:var(--text3);font-size:14px;">No results</div>';return;}
-  el.innerHTML=f.slice(0,20).map(c=>{const i=CUSTOMERS.indexOf(c);return'<div onclick="pickCust('+i+')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;"><div style="font-size:15px;font-weight:500;">'+c.name+'</div>'+(c.city?'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+c.city+'</div>':'')+'</div>';}).join('')+(f.length>20?'<div style="padding:10px 14px;font-size:12px;color:var(--text3);">+'+(f.length-20)+' more — keep typing to narrow down</div>':'');
+  el.innerHTML=f.slice(0,20).map(c=>{const i=CUSTOMERS.indexOf(c);return'<div onclick="pickCust('+i+')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;"><div style="font-size:15px;font-weight:500;">'+c.name+'</div>'+(c.city?'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+c.city+'</div>':'')+'</div>';}).join('')+(f.length>20?'<div style="padding:10px 14px;font-size:12px;color:var(--text3);">+'+(f.length-20)+' more — keep typing to narrow</div>':'');
 }
 function custFilter(v){renderCustList(v);}
 function pickCust(i){selCust=CUSTOMERS[i];selShipTo=null;renderCust();}
@@ -184,19 +183,20 @@ function renderOrder(){
 }
 function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast',3200);}
 async function submitOrder(){
-  const svc=document.getElementById('ejSvc').value.trim(),tpl=document.getElementById('ejTpl').value.trim(),key=document.getElementById('ejKey').value.trim();
-  if(!svc||!tpl||!key){showToast('Fill in EmailJS credentials','error');return;}
+  const svc=document.getElementById('ejSvc').textContent.trim();
+  const tpl=document.getElementById('ejTpl').textContent.trim();
+  const key=document.getElementById('ejKey').textContent.trim();
   if(!selCust){showToast('Select a customer','error');return;}
   if(!orderItems.length){showToast('Add at least one item','error');return;}
   const addrs=getShipTos(selCust.name);
   if(addrs&&addrs.length&&!selShipTo){showToast('Select a ship-to address','error');return;}
-  const lines=orderItems.map(i=>'- ['+i.code+'] '+i.name+' x'+i.qty).join('\n');
   const date=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const notes=document.getElementById('notes').value.trim();
+  const lines=orderItems.map(i=>'['+i.code+'] '+i.name+' x'+i.qty).join('\n');
+  const notes=document.getElementById('notes').value.trim()||'None';
   const btn=document.getElementById('subBtn');btn.disabled=true;btn.textContent='Sending...';
   try{
     emailjs.init({publicKey:key});
-    await emailjs.send(svc,tpl,{customer_name:selCust.name,customer_city:selCust.city||'',ship_to:selShipTo||'Same as billing',order_items:lines,order_date:date,item_count:orderItems.length,special_notes:notes||'None'});
+    await emailjs.send(svc,tpl,{customer_name:selCust.name,customer_city:selCust.city||'',ship_to:selShipTo||'Same as billing',order_items:lines,order_date:date,item_count:orderItems.length,special_notes:notes});
     showToast('Order sent!','success');
     orderItems=[];selCust=null;selShipTo=null;document.getElementById('notes').value='';
     renderCust();renderProds();renderOrder();updateBdg();
